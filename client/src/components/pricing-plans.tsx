@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Download } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Check, Download, CreditCard, X } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -58,6 +60,13 @@ const plans = [
 
 export default function PricingPlans({ itineraryId }: PricingPlansProps) {
   const [selectedPlan, setSelectedPlan] = useState("standard");
+  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [paymentData, setPaymentData] = useState({
+    cardNumber: '',
+    expiryDate: '',
+    cvv: '',
+    holderName: ''
+  });
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -68,37 +77,27 @@ export default function PricingPlans({ itineraryId }: PricingPlansProps) {
 
   const createPaymentMutation = useMutation({
     mutationFn: async (plan: string) => {
-      const response = await apiRequest("POST", "/api/create-payment", {
-        itineraryId,
-        plan,
-        amount: plans.find(p => p.id === plan)?.price || 99
-      });
-      return response.json();
+      // Simulate processing time
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Simulate payment success
+      return { success: true, plan };
     },
     onSuccess: async (data) => {
-      // Simulate payment completion
-      const completeResponse = await apiRequest("POST", "/api/complete-payment", {
-        paymentId: data.paymentId
+      toast({
+        title: "Payment Successful!",
+        description: "Your PDF will download shortly.",
       });
-      const result = await completeResponse.json();
       
-      if (result.success) {
-        toast({
-          title: "Payment Successful!",
-          description: "Your PDF will download shortly.",
-        });
-        
-        // Invalidate cache and generate PDF
-        queryClient.invalidateQueries({ queryKey: ["/api/itinerary", itineraryId] });
-        
-        // Generate and download PDF
-        if (itinerary && Array.isArray(itinerary.generatedItineraries) && itinerary.generatedItineraries[0]) {
-          const itineraryData = {
-            ...itinerary,
-            generatedItinerary: itinerary.generatedItineraries[0] as any
-          };
-          await generatePDF(itineraryData, selectedPlan);
-        }
+      setShowPaymentForm(false);
+      
+      // Generate and download PDF
+      if (itinerary && Array.isArray(itinerary.generatedItineraries) && itinerary.generatedItineraries[0]) {
+        const itineraryData = {
+          ...itinerary,
+          generatedItinerary: itinerary.generatedItineraries[0] as any
+        };
+        await generatePDF(itineraryData, selectedPlan);
       }
     },
     onError: () => {
@@ -112,7 +111,19 @@ export default function PricingPlans({ itineraryId }: PricingPlansProps) {
 
   const handleSelectPlan = (planId: string) => {
     setSelectedPlan(planId);
-    createPaymentMutation.mutate(planId);
+    setShowPaymentForm(true);
+  };
+
+  const handlePayment = () => {
+    if (!paymentData.cardNumber || !paymentData.expiryDate || !paymentData.cvv || !paymentData.holderName) {
+      toast({
+        title: "Invalid Details",
+        description: "Please fill all payment details.",
+        variant: "destructive"
+      });
+      return;
+    }
+    createPaymentMutation.mutate(selectedPlan);
   };
 
   return (
@@ -123,46 +134,114 @@ export default function PricingPlans({ itineraryId }: PricingPlansProps) {
           <p className="text-gray-600">Download your personalized travel itinerary</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-          {plans.map((plan) => (
-            <Card key={plan.id} className={`relative ${plan.popular ? 'ring-2 ring-primary' : ''}`}>
-              {plan.popular && (
-                <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  Most Popular
-                </Badge>
-              )}
+        {!showPaymentForm ? (
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {plans.map((plan) => (
+              <Card key={plan.id} className={`relative ${plan.popular ? 'ring-2 ring-primary' : ''}`}>
+                {plan.popular && (
+                  <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                    Most Popular
+                  </Badge>
+                )}
+                <CardHeader className="text-center">
+                  <CardTitle className="text-xl">{plan.name}</CardTitle>
+                  <div className="text-3xl font-bold text-primary">
+                    ₹{plan.price}
+                  </div>
+                  <p className="text-sm text-gray-600">{plan.description}</p>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3 mb-6">
+                    {plan.features.map((feature, index) => (
+                      <li key={index} className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button
+                    onClick={() => handleSelectPlan(plan.id)}
+                    className="w-full"
+                    variant={plan.popular ? "default" : "outline"}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Download PDF
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="max-w-md mx-auto">
+            <Card>
               <CardHeader className="text-center">
-                <CardTitle className="text-xl">{plan.name}</CardTitle>
-                <div className="text-3xl font-bold text-primary">
-                  ₹{plan.price}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <CreditCard className="w-5 h-5" />
+                    <CardTitle className="text-xl">Payment Details</CardTitle>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowPaymentForm(false)}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
                 </div>
-                <p className="text-sm text-gray-600">{plan.description}</p>
+                <p className="text-gray-600">
+                  {plans.find(p => p.id === selectedPlan)?.name} Plan - ₹{plans.find(p => p.id === selectedPlan)?.price}
+                </p>
               </CardHeader>
-              <CardContent>
-                <ul className="space-y-3 mb-6">
-                  {plan.features.map((feature, index) => (
-                    <li key={index} className="flex items-center">
-                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                      <span className="text-sm">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="cardNumber">Card Number</Label>
+                  <Input
+                    id="cardNumber"
+                    placeholder="1234 5678 9012 3456"
+                    value={paymentData.cardNumber}
+                    onChange={(e) => setPaymentData(prev => ({ ...prev, cardNumber: e.target.value }))}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="expiryDate">Expiry Date</Label>
+                    <Input
+                      id="expiryDate"
+                      placeholder="MM/YY"
+                      value={paymentData.expiryDate}
+                      onChange={(e) => setPaymentData(prev => ({ ...prev, expiryDate: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="cvv">CVV</Label>
+                    <Input
+                      id="cvv"
+                      placeholder="123"
+                      value={paymentData.cvv}
+                      onChange={(e) => setPaymentData(prev => ({ ...prev, cvv: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="holderName">Cardholder Name</Label>
+                  <Input
+                    id="holderName"
+                    placeholder="John Doe"
+                    value={paymentData.holderName}
+                    onChange={(e) => setPaymentData(prev => ({ ...prev, holderName: e.target.value }))}
+                  />
+                </div>
                 <Button
-                  onClick={() => handleSelectPlan(plan.id)}
+                  onClick={handlePayment}
                   disabled={createPaymentMutation.isPending}
                   className="w-full"
-                  variant={plan.popular ? "default" : "outline"}
                 >
-                  <Download className="w-4 h-4 mr-2" />
-                  {createPaymentMutation.isPending && selectedPlan === plan.id
-                    ? "Processing..."
-                    : "Download PDF"
-                  }
+                  {createPaymentMutation.isPending ? "Processing..." : `Pay ₹${plans.find(p => p.id === selectedPlan)?.price}`}
                 </Button>
               </CardContent>
             </Card>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );
