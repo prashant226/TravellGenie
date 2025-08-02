@@ -15,6 +15,7 @@ interface ItineraryPreviewProps {
 export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps) {
   const [, setLocation] = useLocation();
   const [showPricing, setShowPricing] = useState(false);
+  const [selectedItinerary, setSelectedItinerary] = useState(0);
 
   const { data: itinerary, isLoading } = useQuery({
     queryKey: ["/api/itinerary", itineraryId],
@@ -41,7 +42,6 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
   }
 
   const generatedData = itinerary?.generatedItineraries || [];
-  const [selectedItinerary, setSelectedItinerary] = useState(0);
 
   const handleProceedToPayment = () => {
     setShowPricing(true);

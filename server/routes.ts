@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import OpenAI from "openai";
 import { storage } from "./storage";
 import { insertItinerarySchema, insertPaymentSchema } from "@shared/schema";
+import { generateItineraryWithAI } from "./openai-service";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ 
@@ -16,63 +17,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertItinerarySchema.parse(req.body);
       let generatedItinerary;
 
-      if (openai) {
-        // Use real OpenAI API
-        const prompt = `Create a detailed travel itinerary based on the following requirements:
-        - Current location (starting point): ${validatedData.currentLocation}
-        - Budget: ${validatedData.budget}
-        - Number of people: ${validatedData.peopleCount}
-        - Duration: ${validatedData.duration}
-        - Interests: ${validatedData.interests.join(', ')}
-        - Exploration range: ${validatedData.explorationRange}km from current location
-        - Daily travel hours: ${validatedData.travelHours}
-        
-        Important: Suggest specific real destinations near ${validatedData.currentLocation} within ${validatedData.explorationRange}km range. Include real place names, restaurants, temples, viewpoints, and activities. Calculate actual distances and travel times. Use real locations only.
-        
-        Please provide a detailed day-by-day itinerary in JSON format with the following structure:
-        {
-          "title": "Trip title",
-          "summary": "Brief summary",
-          "totalDays": number,
-          "estimatedBudget": "budget range",
-          "days": [
-            {
-              "day": 1,
-              "title": "Day title",
-              "description": "Day description",
-              "totalDistance": "distance in km",
-              "activities": [
-                {
-                  "time": "HH:MM AM/PM",
-                  "type": "breakfast/lunch/dinner/activity/travel",
-                  "name": "Activity name",
-                  "description": "Activity description",
-                  "location": "Location name",
-                  "duration": "Duration",
-                  "cost": "Estimated cost"
-                }
-              ]
-            }
-          ]
-        }`;
-
-        const response = await openai.chat.completions.create({
-          model: "gpt-4o",
-          messages: [
-            {
-              role: "system",
-              content: "You are a professional travel planner. Create detailed, realistic itineraries with accurate locations, timing, and cost estimates. Respond only with valid JSON."
-            },
-            {
-              role: "user",
-              content: prompt
-            }
-          ],
-          response_format: { type: "json_object" },
-        });
-
-        const singleItinerary = JSON.parse(response.choices[0].message.content || "{}");
-        generatedItinerary = [singleItinerary]; // Wrap in array for consistency
+      if (process.env.OPENAI_API_KEY) {
+        // Use comprehensive AI service for authentic real-time generation
+        console.log('🤖 Generating AI-powered itinerary for:', validatedData.currentLocation);
+        generatedItinerary = await generateItineraryWithAI(validatedData);
       } else {
         // Demo mode - generate sample itinerary
         const durationNum = validatedData.duration.includes('3') ? 3 : validatedData.duration.includes('2') ? 2 : 1;
