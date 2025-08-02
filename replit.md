@@ -39,12 +39,13 @@ Preferred communication style: Simple, everyday language.
 - **Fallback Storage**: In-memory storage implementation for development/testing
 
 **Recent Changes (Aug 2, 2025):**
-- ✅ Integrated OpenAI GPT-4o real-time API for authentic itinerary generation
-- ✅ Implemented multiple itinerary options (2 different AI-generated plans per query)
-- ✅ Enhanced backend with comprehensive AI service for real places and timings
+- ✅ Migrated from OpenAI to Gemini API (gemini-2.5-flash) for real-time authentic itinerary generation
+- ✅ Implemented comprehensive Gemini AI service for generating real Mumbai/Bandra locations
+- ✅ Created dual-themed itinerary options (Heritage & Culture vs Nature & Food)
+- ✅ Enhanced backend with authentic place generation using Google's latest AI model
 - ✅ Updated schema: `startLocation` → `currentLocation` to reflect user's starting point
 - ✅ Fixed React hooks error in frontend itinerary preview component
-- ✅ App now generates authentic travel plans for any Indian location using AI
+- ✅ App now generates authentic travel plans with real restaurants and attractions using Gemini AI
 
 ### Authentication and Authorization
 - **Current State**: Basic user schema defined but authentication not yet implemented
@@ -60,9 +61,9 @@ Preferred communication style: Simple, everyday language.
 ## External Dependencies
 
 ### AI Services
-- **OpenAI API**: GPT-4o model for real-time generation of authentic travel itineraries
+- **Gemini API**: Google's gemini-2.5-flash model for real-time generation of authentic travel itineraries
 - **Real-time Generation**: Comprehensive AI service that creates detailed itineraries with actual places, restaurants, temples, and attractions
-- **Multiple Options**: AI generates 2 different itinerary themes (Heritage & Culture vs Nature & Adventure)
+- **Multiple Options**: AI generates 2 different itinerary themes (Heritage & Culture vs Nature & Food)
 - **Authentic Data**: AI provides real place names, accurate distances, actual costs, and genuine travel times
 
 ### Payment Processing

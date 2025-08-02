@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import OpenAI from "openai";
 import { storage } from "./storage";
 import { insertItinerarySchema, insertPaymentSchema } from "@shared/schema";
-import { generateItineraryWithAI } from "./openai-service";
+import { generateItineraryWithGemini } from "./gemini-service";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ 
@@ -17,10 +17,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertItinerarySchema.parse(req.body);
       let generatedItinerary;
 
-      if (process.env.OPENAI_API_KEY) {
-        // Use comprehensive AI service for authentic real-time generation
-        console.log('🤖 Generating AI-powered itinerary for:', validatedData.currentLocation);
-        generatedItinerary = await generateItineraryWithAI(validatedData);
+      if (process.env.GEMINI_API_KEY) {
+        // Use Gemini AI for authentic real-time generation
+        console.log('🤖 Generating Gemini-powered itinerary for:', validatedData.currentLocation);
+        generatedItinerary = await generateItineraryWithGemini(validatedData);
       } else {
         // Demo mode - generate sample itinerary
         const durationNum = validatedData.duration.includes('3') ? 3 : validatedData.duration.includes('2') ? 2 : 1;
