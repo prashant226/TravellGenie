@@ -15,7 +15,7 @@ export async function generatePDF(itinerary: any, plan: string) {
   // Trip Details
   doc.setFontSize(12);
   doc.setFont(undefined, 'normal');
-  doc.text(`Starting Location: ${itinerary.startLocation || 'Unknown'}`, 20, yPosition);
+  doc.text(`Current Location: ${itinerary.currentLocation || 'Unknown'}`, 20, yPosition);
   yPosition += 8;
   doc.text(`Duration: ${itinerary.generatedItinerary?.totalDays || itinerary.duration || 'Unknown'} days`, 20, yPosition);
   yPosition += 8;

@@ -8,6 +8,13 @@ TravelGenie is a full-stack web application that uses artificial intelligence to
 
 Preferred communication style: Simple, everyday language.
 
+**Recent User Feedback (Aug 2, 2025):**
+- Location input should be current/starting location, not destination
+- Itinerary output should suggest real destinations with real place names, restaurants, temples
+- Include actual distances, travel times, and map locations
+- Format like detailed day plans with emoji timing (🕓 4:30 AM format)
+- Show real-time travel example like Nandi Hills trip from Malleswaram, Bangalore
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -28,8 +35,12 @@ Preferred communication style: Simple, everyday language.
 ### Data Storage Solutions
 - **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
 - **Connection**: Neon Database serverless PostgreSQL
-- **Schema**: Three main entities - users, itineraries, and payments
+- **Schema**: Three main entities - users, itineraries (updated: currentLocation field), and payments
 - **Fallback Storage**: In-memory storage implementation for development/testing
+
+**Recent Changes:**
+- Updated schema: `startLocation` → `currentLocation` to reflect user's starting point
+- Enhanced demo mode with location-based itinerary templates (Bangalore → Nandi Hills example)
 
 ### Authentication and Authorization
 - **Current State**: Basic user schema defined but authentication not yet implemented

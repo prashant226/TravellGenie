@@ -66,7 +66,7 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                 <MapPin className="text-primary w-5 h-5" />
                 <div>
                   <div className="text-sm text-gray-600">Starting from</div>
-                  <div className="font-medium">{itinerary.startLocation}</div>
+                  <div className="font-medium">{itinerary.currentLocation}</div>
                 </div>
               </div>
               <div className="flex items-center space-x-2">

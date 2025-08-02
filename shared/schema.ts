@@ -12,7 +12,7 @@ export const users = pgTable("users", {
 export const itineraries = pgTable("itineraries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id"),
-  startLocation: text("start_location").notNull(),
+  currentLocation: text("current_location").notNull(), // User's current/starting location
   budget: text("budget").notNull(), // 'low', 'medium', 'high'
   peopleCount: text("people_count").notNull(),
   duration: text("duration").notNull(),

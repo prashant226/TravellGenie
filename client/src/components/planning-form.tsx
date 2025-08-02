@@ -31,7 +31,7 @@ export default function PlanningForm({ onGenerate, onItineraryGenerated }: Plann
       interests: insertItinerarySchema.shape.interests.min(1, "Please select at least one interest")
     })),
     defaultValues: {
-      startLocation: "",
+      currentLocation: "",
       budget: "",
       peopleCount: "",
       duration: "",
@@ -127,15 +127,15 @@ export default function PlanningForm({ onGenerate, onItineraryGenerated }: Plann
                   <div className="space-y-6">
                     <FormField
                       control={form.control}
-                      name="startLocation"
+                      name="currentLocation"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="flex items-center">
                             <span className="mr-2">📍</span>
-                            Starting Location
+                            Your Current Location
                           </FormLabel>
                           <FormControl>
-                            <Input placeholder="Mumbai, Maharashtra" {...field} />
+                            <Input placeholder="e.g., Malleswaram, Bangalore" {...field} />
                           </FormControl>
                         </FormItem>
                       )}

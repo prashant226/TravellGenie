@@ -19,13 +19,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (openai) {
         // Use real OpenAI API
         const prompt = `Create a detailed travel itinerary based on the following requirements:
-        - Starting location: ${validatedData.startLocation}
+        - Current location (starting point): ${validatedData.currentLocation}
         - Budget: ${validatedData.budget}
         - Number of people: ${validatedData.peopleCount}
         - Duration: ${validatedData.duration}
         - Interests: ${validatedData.interests.join(', ')}
-        - Exploration range: ${validatedData.explorationRange}km
+        - Exploration range: ${validatedData.explorationRange}km from current location
         - Daily travel hours: ${validatedData.travelHours}
+        
+        Important: Suggest specific real destinations near ${validatedData.currentLocation} within ${validatedData.explorationRange}km range. Include real place names, restaurants, temples, viewpoints, and activities. Calculate actual distances and travel times. Use real locations only.
         
         Please provide a detailed day-by-day itinerary in JSON format with the following structure:
         {
@@ -74,65 +76,161 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Demo mode - generate sample itinerary
         const durationNum = validatedData.duration.includes('3') ? 3 : validatedData.duration.includes('2') ? 2 : 1;
         
-        generatedItinerary = {
-          title: `${durationNum}-Day ${validatedData.startLocation} Adventure`,
-          summary: `A wonderful ${durationNum}-day trip exploring ${validatedData.startLocation} with ${validatedData.interests.join(', ')} activities`,
-          totalDays: durationNum,
-          estimatedBudget: validatedData.budget === 'low' ? '₹2,000-5,000' : validatedData.budget === 'medium' ? '₹5,000-15,000' : '₹15,000+',
-          days: Array.from({ length: durationNum }, (_, i) => ({
-            day: i + 1,
-            title: `Exploring ${validatedData.startLocation} - Day ${i + 1}`,
-            description: `Full day of ${validatedData.interests[0] || 'sightseeing'} activities`,
-            totalDistance: "25 km",
-            activities: [
-              {
-                time: "8:00 AM",
-                type: "breakfast",
-                name: "Local Breakfast Spot",
-                description: "Traditional breakfast at a popular local restaurant",
-                location: `Central ${validatedData.startLocation}`,
-                duration: "1 hour",
-                cost: validatedData.budget === 'low' ? "₹200" : validatedData.budget === 'medium' ? "₹400" : "₹800"
-              },
-              {
-                time: "10:00 AM",
-                type: "activity",
-                name: `${validatedData.interests[0] || 'Sightseeing'} Activity`,
-                description: `Experience the best of ${validatedData.interests[0] || 'local culture'} in the area`,
-                location: `Popular ${validatedData.interests[0] || 'tourist'} destination`,
-                duration: "3 hours",
-                cost: validatedData.budget === 'low' ? "₹500" : validatedData.budget === 'medium' ? "₹1,000" : "₹2,000"
-              },
-              {
-                time: "1:00 PM",
-                type: "lunch",
-                name: "Local Restaurant",
-                description: "Authentic local cuisine with great atmosphere",
-                location: `Downtown ${validatedData.startLocation}`,
-                duration: "1.5 hours",
-                cost: validatedData.budget === 'low' ? "₹300" : validatedData.budget === 'medium' ? "₹600" : "₹1,200"
-              },
-              {
-                time: "3:00 PM",
-                type: "activity",
-                name: "Afternoon Exploration",
-                description: "Discover hidden gems and local attractions",
-                location: `${validatedData.startLocation} vicinity`,
-                duration: "2 hours",
-                cost: validatedData.budget === 'low' ? "₹300" : validatedData.budget === 'medium' ? "₹600" : "₹1,000"
-              },
-              {
-                time: "7:00 PM",
-                type: "dinner",
-                name: "Evening Dining",
-                description: "Delicious dinner with local specialties",
-                location: `Popular dining area in ${validatedData.startLocation}`,
-                duration: "2 hours",
-                cost: validatedData.budget === 'low' ? "₹500" : validatedData.budget === 'medium' ? "₹1,000" : "₹2,000"
-              }
-            ]
-          }))
-        };
+        // Generate realistic demo itinerary based on current location
+        const isFromBangalore = validatedData.currentLocation.toLowerCase().includes('bangalore') || validatedData.currentLocation.toLowerCase().includes('bengaluru');
+        const isFromMumbai = validatedData.currentLocation.toLowerCase().includes('mumbai');
+        const isFromDelhi = validatedData.currentLocation.toLowerCase().includes('delhi');
+        
+        if (isFromBangalore) {
+          generatedItinerary = {
+            title: `${durationNum}-Day Adventure from ${validatedData.currentLocation}`,
+            summary: `${validatedData.interests.join(' + ')} exploration ~ 60-65 km one way ~ Budget: ₹${validatedData.budget === 'low' ? '1000-1500' : validatedData.budget === 'medium' ? '2000-3000' : '4000+'} ~ Best for: ${validatedData.peopleCount === '1' ? 'Solo' : validatedData.peopleCount === '2' ? 'Couples' : 'Friends'}`,
+            totalDays: durationNum,
+            estimatedBudget: `₹${validatedData.budget === 'low' ? '1000-1500' : validatedData.budget === 'medium' ? '2000-3000' : '4000+'}`,
+            days: Array.from({ length: durationNum }, (_, i) => ({
+              day: i + 1,
+              title: i === 0 ? `🗓 Full-Day Nandi Hills Adventure` : `Day ${i + 1} - Nearby Exploration`,
+              description: i === 0 ? `Adventure + Nature + Food exploration from ${validatedData.currentLocation}` : `Continued exploration`,
+              totalDistance: "~60-65 km one way",
+              activities: i === 0 ? [
+                {
+                  time: "4:30 AM",
+                  type: "preparation",
+                  name: "🕓 Wake up & get ready",
+                  description: "Wear layered clothes (can be chilly). Carry water, power bank, cap, sunglasses, ID, camera",
+                  location: validatedData.currentLocation,
+                  duration: "1 hour",
+                  cost: "₹0"
+                },
+                {
+                  time: "5:30 AM",
+                  type: "travel",
+                  name: "🕕 Leave " + validatedData.currentLocation,
+                  description: "Use your own bike/car or book Zoomcar/Ola Outstation. Avoid waiting for autos or cabs in early hours",
+                  location: "From " + validatedData.currentLocation,
+                  duration: "1 hour",
+                  cost: validatedData.budget === 'low' ? "₹300-500" : "₹500-800"
+                },
+                {
+                  time: "6:30 AM",
+                  type: "activity",
+                  name: "🕖 Reach Nandi Hills",
+                  description: "Buy entry ticket (~₹20). Watch sunrise from the top viewpoint (breathtaking). Explore Tipu's Drop, Tipu's Summer Residence. Light walk or photography",
+                  location: "📍 Nandi Hills, Chikkaballapur",
+                  duration: "2 hours",
+                  cost: "₹20-50"
+                },
+                {
+                  time: "8:30 AM",
+                  type: "breakfast",
+                  name: "🕣 Breakfast at Indian Paratha Company",
+                  description: "📍 Near Nandi Hills entrance. Open-air café, beautiful view. Must-try: Cheese aloo paratha, lassi",
+                  location: "📍 Near Nandi Hills entrance",
+                  duration: "1.5 hours",
+                  cost: "₹300-400 for 2"
+                },
+                {
+                  time: "10:00 AM",
+                  type: "activity",
+                  name: "🕙 Visit Bhoga Nandeeshwara Temple",
+                  description: "📍 ~5 km from Nandi Hills. Ancient 9th-century temple with stunning architecture. Peaceful and spiritual",
+                  location: "📍 Bhoga Nandeeshwara Temple, Nandi Village",
+                  duration: "2 hours",
+                  cost: "₹0 (donations optional)"
+                },
+                {
+                  time: "12:00 PM",
+                  type: "activity",
+                  name: "🕛 Optional: Cycling or nature walk",
+                  description: "Rent a cycle locally or just explore the area. Or just relax in the fields nearby. Light snacks from a nearby stall if hungry",
+                  location: "📍 Nandi foothills area",
+                  duration: "2 hours",
+                  cost: "₹100-200"
+                },
+                {
+                  time: "2:00 PM",
+                  type: "travel",
+                  name: "🕒 Return journey to Bangalore",
+                  description: "Head back towards the city",
+                  location: "From Nandi Hills",
+                  duration: "1.5 hours",
+                  cost: "₹300-500"
+                },
+                {
+                  time: "3:30 PM",
+                  type: "lunch",
+                  name: "🕓 Stop at Hebbal/Manyata for meal",
+                  description: "Options: Hatti Kaapi (simple South Indian coffee), Empire Restaurant (for quick biryani or kebab)",
+                  location: "📍 Hebbal/Manyata area",
+                  duration: "1 hour",
+                  cost: "₹300-500 for 2"
+                },
+                {
+                  time: "5:00 PM",
+                  type: "activity",
+                  name: `🕔 Back in ${validatedData.currentLocation}`,
+                  description: "Relax with a walk at Sankey Tank or have juice at Hallimane",
+                  location: "📍 " + validatedData.currentLocation,
+                  duration: "1 hour",
+                  cost: "₹50-100"
+                }
+              ] : [
+                {
+                  time: "9:00 AM",
+                  type: "activity",
+                  name: "Local Exploration",
+                  description: "Explore nearby attractions",
+                  location: "Near " + validatedData.currentLocation,
+                  duration: "3 hours",
+                  cost: "₹500-1000"
+                }
+              ]
+            }))
+          };
+        } else {
+          // Generic template for other cities
+          generatedItinerary = {
+            title: `${durationNum}-Day Adventure from ${validatedData.currentLocation}`,
+            summary: `A wonderful ${durationNum}-day trip exploring nearby destinations with ${validatedData.interests.join(', ')} activities`,
+            totalDays: durationNum,
+            estimatedBudget: validatedData.budget === 'low' ? '₹2,000-5,000' : validatedData.budget === 'medium' ? '₹5,000-15,000' : '₹15,000+',
+            days: Array.from({ length: durationNum }, (_, i) => ({
+              day: i + 1,
+              title: `Exploring from ${validatedData.currentLocation} - Day ${i + 1}`,
+              description: `Full day of ${validatedData.interests[0] || 'sightseeing'} activities`,
+              totalDistance: "25-50 km",
+              activities: [
+                {
+                  time: "8:00 AM",
+                  type: "breakfast",
+                  name: "Local Breakfast Spot",
+                  description: "Traditional breakfast at a popular local restaurant",
+                  location: `Near ${validatedData.currentLocation}`,
+                  duration: "1 hour",
+                  cost: validatedData.budget === 'low' ? "₹200" : validatedData.budget === 'medium' ? "₹400" : "₹800"
+                },
+                {
+                  time: "10:00 AM",
+                  type: "activity",
+                  name: `${validatedData.interests[0] || 'Sightseeing'} Activity`,
+                  description: `Experience the best of ${validatedData.interests[0] || 'local culture'} in the area`,
+                  location: `Popular destination near ${validatedData.currentLocation}`,
+                  duration: "3 hours",
+                  cost: validatedData.budget === 'low' ? "₹500" : validatedData.budget === 'medium' ? "₹1,000" : "₹2,000"
+                },
+                {
+                  time: "1:00 PM",
+                  type: "lunch",
+                  name: "Local Restaurant",
+                  description: "Authentic local cuisine with great atmosphere",
+                  location: `Near ${validatedData.currentLocation}`,
+                  duration: "1.5 hours",
+                  cost: validatedData.budget === 'low' ? "₹300" : validatedData.budget === 'medium' ? "₹600" : "₹1,200"
+                }
+              ]
+            }))
+          };
+        }
       }
       
       const itinerary = await storage.createItinerary({
