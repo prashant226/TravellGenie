@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Clock, MapPin, Users, Calendar, Download } from "lucide-react";
 import { useLocation } from "wouter";
-import PricingPlans from "./pricing-plans";
+import PricingPlans from "@/components/pricing-plans";
 import type { Itinerary } from "@shared/schema";
 
 interface ItineraryPreviewProps {
@@ -92,7 +92,7 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                 <Calendar className="text-primary w-5 h-5" />
                 <div>
                   <div className="text-sm text-gray-600">Duration</div>
-                  <div className="font-medium">{Array.isArray(generatedData) ? generatedData[selectedItinerary]?.totalDays || itinerary?.duration : generatedData.totalDays || itinerary?.duration} days</div>
+                  <div className="font-medium">{Array.isArray(generatedData) ? (generatedData[selectedItinerary] as any)?.totalDays || itinerary?.duration : (generatedData as any)?.totalDays || itinerary?.duration} days</div>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
@@ -140,7 +140,7 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
 
         {/* Day-wise Itinerary */}
         <div className="space-y-8 mb-16">
-          {(Array.isArray(generatedData) ? generatedData[selectedItinerary]?.days : generatedData.days)?.map((day: any, index: number) => (
+          {(Array.isArray(generatedData) ? (generatedData[selectedItinerary] as any)?.days : (generatedData as any)?.days)?.map((day: any, index: number) => (
             <Card key={index} className="overflow-hidden">
               <div className="gradient-primary text-white p-6">
                 <div className="flex items-center justify-between">
