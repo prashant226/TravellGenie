@@ -71,171 +71,310 @@ export async function registerRoutes(app: Express): Promise<Server> {
           response_format: { type: "json_object" },
         });
 
-        generatedItinerary = JSON.parse(response.choices[0].message.content || "{}");
+        const singleItinerary = JSON.parse(response.choices[0].message.content || "{}");
+        generatedItinerary = [singleItinerary]; // Wrap in array for consistency
       } else {
         // Demo mode - generate sample itinerary
         const durationNum = validatedData.duration.includes('3') ? 3 : validatedData.duration.includes('2') ? 2 : 1;
         
         // Generate realistic demo itinerary based on current location
-        const isFromBangalore = validatedData.currentLocation.toLowerCase().includes('bangalore') || validatedData.currentLocation.toLowerCase().includes('bengaluru');
-        const isFromMumbai = validatedData.currentLocation.toLowerCase().includes('mumbai');
-        const isFromDelhi = validatedData.currentLocation.toLowerCase().includes('delhi');
+        const location = validatedData.currentLocation.toLowerCase();
+        const isFromBangalore = location.includes('bangalore') || location.includes('bengaluru') || location.includes('blr');
+        const isFromMumbai = location.includes('mumbai') || location.includes('bombay');
+        const isFromDelhi = location.includes('delhi') || location.includes('new delhi');
+        const isFromPune = location.includes('pune');
+        const isFromChennai = location.includes('chennai') || location.includes('madras');
+        const isFromHyderabad = location.includes('hyderabad');
+        const isFromKolkata = location.includes('kolkata') || location.includes('calcutta');
+        
+        // Create location-based itinerary generator
+        const createLocationItineraries = (locationData: any) => {
+          return [
+            {
+              id: 1,
+              title: locationData.option1.title,
+              summary: locationData.option1.summary,
+              totalDays: durationNum,
+              estimatedBudget: locationData.budgetRange,
+              days: locationData.option1.days
+            },
+            {
+              id: 2,
+              title: locationData.option2.title,
+              summary: locationData.option2.summary,
+              totalDays: durationNum,
+              estimatedBudget: locationData.budgetRange,
+              days: locationData.option2.days
+            }
+          ];
+        };
+
+        const budgetRange = validatedData.budget === 'low' ? '₹1000-2000' : validatedData.budget === 'medium' ? '₹2000-5000' : '₹5000+';
         
         if (isFromBangalore) {
-          generatedItinerary = {
-            title: `${durationNum}-Day Adventure from ${validatedData.currentLocation}`,
-            summary: `${validatedData.interests.join(' + ')} exploration ~ 60-65 km one way ~ Budget: ₹${validatedData.budget === 'low' ? '1000-1500' : validatedData.budget === 'medium' ? '2000-3000' : '4000+'} ~ Best for: ${validatedData.peopleCount === '1' ? 'Solo' : validatedData.peopleCount === '2' ? 'Couples' : 'Friends'}`,
-            totalDays: durationNum,
-            estimatedBudget: `₹${validatedData.budget === 'low' ? '1000-1500' : validatedData.budget === 'medium' ? '2000-3000' : '4000+'}`,
-            days: Array.from({ length: durationNum }, (_, i) => ({
-              day: i + 1,
-              title: i === 0 ? `🗓 Full-Day Nandi Hills Adventure` : `Day ${i + 1} - Nearby Exploration`,
-              description: i === 0 ? `Adventure + Nature + Food exploration from ${validatedData.currentLocation}` : `Continued exploration`,
-              totalDistance: "~60-65 km one way",
-              activities: i === 0 ? [
-                {
-                  time: "4:30 AM",
-                  type: "preparation",
-                  name: "🕓 Wake up & get ready",
-                  description: "Wear layered clothes (can be chilly). Carry water, power bank, cap, sunglasses, ID, camera",
-                  location: validatedData.currentLocation,
-                  duration: "1 hour",
-                  cost: "₹0"
-                },
-                {
-                  time: "5:30 AM",
-                  type: "travel",
-                  name: "🕕 Leave " + validatedData.currentLocation,
-                  description: "Use your own bike/car or book Zoomcar/Ola Outstation. Avoid waiting for autos or cabs in early hours",
-                  location: "From " + validatedData.currentLocation,
-                  duration: "1 hour",
-                  cost: validatedData.budget === 'low' ? "₹300-500" : "₹500-800"
-                },
-                {
-                  time: "6:30 AM",
-                  type: "activity",
-                  name: "🕖 Reach Nandi Hills",
-                  description: "Buy entry ticket (~₹20). Watch sunrise from the top viewpoint (breathtaking). Explore Tipu's Drop, Tipu's Summer Residence. Light walk or photography",
-                  location: "📍 Nandi Hills, Chikkaballapur",
-                  duration: "2 hours",
-                  cost: "₹20-50"
-                },
-                {
-                  time: "8:30 AM",
-                  type: "breakfast",
-                  name: "🕣 Breakfast at Indian Paratha Company",
-                  description: "📍 Near Nandi Hills entrance. Open-air café, beautiful view. Must-try: Cheese aloo paratha, lassi",
-                  location: "📍 Near Nandi Hills entrance",
-                  duration: "1.5 hours",
-                  cost: "₹300-400 for 2"
-                },
-                {
-                  time: "10:00 AM",
-                  type: "activity",
-                  name: "🕙 Visit Bhoga Nandeeshwara Temple",
-                  description: "📍 ~5 km from Nandi Hills. Ancient 9th-century temple with stunning architecture. Peaceful and spiritual",
-                  location: "📍 Bhoga Nandeeshwara Temple, Nandi Village",
-                  duration: "2 hours",
-                  cost: "₹0 (donations optional)"
-                },
-                {
-                  time: "12:00 PM",
-                  type: "activity",
-                  name: "🕛 Optional: Cycling or nature walk",
-                  description: "Rent a cycle locally or just explore the area. Or just relax in the fields nearby. Light snacks from a nearby stall if hungry",
-                  location: "📍 Nandi foothills area",
-                  duration: "2 hours",
-                  cost: "₹100-200"
-                },
-                {
-                  time: "2:00 PM",
-                  type: "travel",
-                  name: "🕒 Return journey to Bangalore",
-                  description: "Head back towards the city",
-                  location: "From Nandi Hills",
-                  duration: "1.5 hours",
-                  cost: "₹300-500"
-                },
-                {
-                  time: "3:30 PM",
-                  type: "lunch",
-                  name: "🕓 Stop at Hebbal/Manyata for meal",
-                  description: "Options: Hatti Kaapi (simple South Indian coffee), Empire Restaurant (for quick biryani or kebab)",
-                  location: "📍 Hebbal/Manyata area",
-                  duration: "1 hour",
-                  cost: "₹300-500 for 2"
-                },
-                {
-                  time: "5:00 PM",
-                  type: "activity",
-                  name: `🕔 Back in ${validatedData.currentLocation}`,
-                  description: "Relax with a walk at Sankey Tank or have juice at Hallimane",
-                  location: "📍 " + validatedData.currentLocation,
-                  duration: "1 hour",
-                  cost: "₹50-100"
-                }
-              ] : [
-                {
-                  time: "9:00 AM",
-                  type: "activity",
-                  name: "Local Exploration",
-                  description: "Explore nearby attractions",
-                  location: "Near " + validatedData.currentLocation,
-                  duration: "3 hours",
-                  cost: "₹500-1000"
-                }
-              ]
-            }))
-          };
+          generatedItinerary = createLocationItineraries({
+            budgetRange,
+            option1: {
+              title: `🏔️ Nandi Hills Adventure from ${validatedData.currentLocation}`,
+              summary: `Nature + Adventure ~ 60 km ~ Early morning sunrise trip ~ ${budgetRange}`,
+              days: [{
+                day: 1,
+                title: "🗓 Nandi Hills Sunrise & Temple Tour",
+                description: `Adventure + Nature + Food exploration from ${validatedData.currentLocation}`,
+                totalDistance: "~60 km one way",
+                activities: [
+                  {
+                    time: "4:30 AM", type: "preparation", name: "🕓 Wake up & get ready",
+                    description: "Wear layered clothes. Carry water, power bank, cap, sunglasses, ID, camera",
+                    location: validatedData.currentLocation, duration: "30 min", cost: "₹0"
+                  },
+                  {
+                    time: "5:30 AM", type: "travel", name: "🕕 Leave " + validatedData.currentLocation,
+                    description: "Bike/car or book Zoomcar/Ola. Avoid early hour autos",
+                    location: "From " + validatedData.currentLocation, duration: "1 hour", cost: "₹400-800"
+                  },
+                  {
+                    time: "6:30 AM", type: "activity", name: "🕖 Nandi Hills Sunrise",
+                    description: "Entry ticket ₹20. Sunrise viewpoint. Explore Tipu's Drop & Summer Residence",
+                    location: "📍 Nandi Hills, Chikkaballapur", duration: "2 hours", cost: "₹20-50"
+                  },
+                  {
+                    time: "8:30 AM", type: "breakfast", name: "🕣 Indian Paratha Company",
+                    description: "Open-air café, mountain view. Try: Cheese aloo paratha, lassi",
+                    location: "📍 Near Nandi Hills entrance", duration: "1.5 hours", cost: "₹300-400"
+                  },
+                  {
+                    time: "10:00 AM", type: "activity", name: "🕙 Bhoga Nandeeshwara Temple",
+                    description: "Ancient 9th-century temple, stunning architecture",
+                    location: "📍 Nandi Village (5km from hills)", duration: "1.5 hours", cost: "₹0"
+                  },
+                  {
+                    time: "12:00 PM", type: "activity", name: "🕛 Nature walk & cycling",
+                    description: "Rent cycle or explore foothills. Local snacks available",
+                    location: "📍 Nandi foothills", duration: "2 hours", cost: "₹100-200"
+                  },
+                  {
+                    time: "2:30 PM", type: "travel", name: "🕞 Return journey",
+                    description: "Head back to Bangalore", location: "From Nandi Hills", duration: "1 hour", cost: "₹400-800"
+                  },
+                  {
+                    time: "4:00 PM", type: "lunch", name: "🕟 Hebbal Food Stop",
+                    description: "Hatti Kaapi or Empire Restaurant for biryani",
+                    location: "📍 Hebbal/Manyata", duration: "1 hour", cost: "₹300-500"
+                  }
+                ]
+              }]
+            },
+            option2: {
+              title: `🏛️ Mysore Palace Day Trip from ${validatedData.currentLocation}`,
+              summary: `Culture + History ~ 150 km ~ Royal palace & gardens ~ ${budgetRange}`,
+              days: [{
+                day: 1,
+                title: "🗓 Mysore Royal Heritage Tour",
+                description: `Cultural exploration of Mysore's royal heritage`,
+                totalDistance: "~150 km one way",
+                activities: [
+                  {
+                    time: "6:00 AM", type: "travel", name: "🕕 Depart for Mysore",
+                    description: "Train (Shatabdi) or car. Book advance tickets",
+                    location: "From " + validatedData.currentLocation, duration: "3 hours", cost: "₹200-1000"
+                  },
+                  {
+                    time: "9:30 AM", type: "activity", name: "🕘 Mysore Palace",
+                    description: "Magnificent Indo-Saracenic palace. Audio guide available",
+                    location: "📍 Mysore Palace, Mysore", duration: "2 hours", cost: "₹70-200"
+                  },
+                  {
+                    time: "12:00 PM", type: "lunch", name: "🕛 RRR Restaurant",
+                    description: "Famous for Mysore pak and traditional South Indian thali",
+                    location: "📍 Gandhi Square, Mysore", duration: "1 hour", cost: "₹300-500"
+                  },
+                  {
+                    time: "1:30 PM", type: "activity", name: "🕜 Brindavan Gardens",
+                    description: "Musical fountain show (evening). Beautiful botanical gardens",
+                    location: "📍 KRS Dam, Srirangapatna", duration: "2.5 hours", cost: "₹30-100"
+                  },
+                  {
+                    time: "4:30 PM", type: "activity", name: "🕟 Chamundi Hills",
+                    description: "Chamundeshwari Temple, city panoramic views",
+                    location: "📍 Chamundi Hills, Mysore", duration: "1.5 hours", cost: "₹0-50"
+                  },
+                  {
+                    time: "7:00 PM", type: "travel", name: "🕖 Return to Bangalore",
+                    description: "Train or car journey back", location: "From Mysore", duration: "3 hours", cost: "₹200-1000"
+                  }
+                ]
+              }]
+            }
+          });
+        } else if (isFromMumbai) {
+          generatedItinerary = createLocationItineraries({
+            budgetRange,
+            option1: {
+              title: `🏖️ Lonavala Hill Station from ${validatedData.currentLocation}`,
+              summary: `Nature + Adventure ~ 85 km ~ Monsoon waterfalls & caves ~ ${budgetRange}`,
+              days: [{
+                day: 1,
+                title: "🗓 Lonavala Nature & Adventure",
+                description: `Hill station exploration with waterfalls and caves`,
+                totalDistance: "~85 km one way",
+                activities: [
+                  {
+                    time: "7:00 AM", type: "travel", name: "🕖 Mumbai to Lonavala",
+                    description: "Train from CST or car via Mumbai-Pune highway",
+                    location: "From " + validatedData.currentLocation, duration: "2 hours", cost: "₹100-500"
+                  },
+                  {
+                    time: "9:30 AM", type: "activity", name: "🕘 Bhushi Dam",
+                    description: "Scenic waterfall spot, great for photos during monsoon",
+                    location: "📍 Bhushi Dam, Lonavala", duration: "2 hours", cost: "₹0"
+                  },
+                  {
+                    time: "12:00 PM", type: "lunch", name: "🕛 Rama Krishna Restaurant",
+                    description: "Famous for vada pav and Maharashtrian thali",
+                    location: "📍 Lonavala Market", duration: "1 hour", cost: "₹200-400"
+                  },
+                  {
+                    time: "1:30 PM", type: "activity", name: "🕜 Karla Caves",
+                    description: "Ancient Buddhist rock-cut caves, archaeological wonder",
+                    location: "📍 Karla, near Lonavala", duration: "2 hours", cost: "₹30"
+                  },
+                  {
+                    time: "4:00 PM", type: "activity", name: "🕟 Tiger's Leap Viewpoint",
+                    description: "Cliff-top viewpoint shaped like tiger's leap",
+                    location: "📍 Tiger Point, Lonavala", duration: "1 hour", cost: "₹0"
+                  },
+                  {
+                    time: "6:00 PM", type: "travel", name: "🕕 Return to Mumbai",
+                    description: "Evening train or car journey back",
+                    location: "From Lonavala", duration: "2 hours", cost: "₹100-500"
+                  }
+                ]
+              }]
+            },
+            option2: {
+              title: `🏛️ Elephanta Caves from ${validatedData.currentLocation}`,
+              summary: `Culture + Heritage ~ 30 km ~ UNESCO World Heritage ferry trip ~ ${budgetRange}`,
+              days: [{
+                day: 1,
+                title: "🗓 Elephanta Caves Heritage Tour",
+                description: `UNESCO World Heritage site exploration`,
+                totalDistance: "~30 km (ferry journey)",
+                activities: [
+                  {
+                    time: "8:00 AM", type: "travel", name: "🕗 Gateway of India",
+                    description: "Reach Gateway of India for ferry booking",
+                    location: "📍 Gateway of India, Colaba", duration: "1 hour", cost: "₹50-200"
+                  },
+                  {
+                    time: "9:30 AM", type: "travel", name: "🕘 Ferry to Elephanta",
+                    description: "Scenic 1-hour ferry ride across Mumbai harbor",
+                    location: "Gateway to Elephanta Island", duration: "1 hour", cost: "₹150"
+                  },
+                  {
+                    time: "11:00 AM", type: "activity", name: "🕚 Elephanta Caves",
+                    description: "Ancient Hindu cave temples, UNESCO site. Audio guide recommended",
+                    location: "📍 Elephanta Island", duration: "2.5 hours", cost: "₹40"
+                  },
+                  {
+                    time: "1:30 PM", type: "lunch", name: "🕜 Island Restaurant",
+                    description: "Simple local food on the island",
+                    location: "📍 Elephanta Island", duration: "1 hour", cost: "₹300-500"
+                  },
+                  {
+                    time: "3:00 PM", type: "travel", name: "🕞 Return ferry",
+                    description: "Ferry back to Gateway of India",
+                    location: "From Elephanta Island", duration: "1 hour", cost: "₹150"
+                  },
+                  {
+                    time: "4:30 PM", type: "activity", name: "🕟 Colaba Causeway",
+                    description: "Shopping and street food at famous market",
+                    location: "📍 Colaba Causeway", duration: "2 hours", cost: "₹200-500"
+                  }
+                ]
+              }]
+            }
+          });
         } else {
-          // Generic template for other cities
-          generatedItinerary = {
-            title: `${durationNum}-Day Adventure from ${validatedData.currentLocation}`,
-            summary: `A wonderful ${durationNum}-day trip exploring nearby destinations with ${validatedData.interests.join(', ')} activities`,
-            totalDays: durationNum,
-            estimatedBudget: validatedData.budget === 'low' ? '₹2,000-5,000' : validatedData.budget === 'medium' ? '₹5,000-15,000' : '₹15,000+',
-            days: Array.from({ length: durationNum }, (_, i) => ({
-              day: i + 1,
-              title: `Exploring from ${validatedData.currentLocation} - Day ${i + 1}`,
-              description: `Full day of ${validatedData.interests[0] || 'sightseeing'} activities`,
-              totalDistance: "25-50 km",
-              activities: [
-                {
-                  time: "8:00 AM",
-                  type: "breakfast",
-                  name: "Local Breakfast Spot",
-                  description: "Traditional breakfast at a popular local restaurant",
-                  location: `Near ${validatedData.currentLocation}`,
-                  duration: "1 hour",
-                  cost: validatedData.budget === 'low' ? "₹200" : validatedData.budget === 'medium' ? "₹400" : "₹800"
-                },
-                {
-                  time: "10:00 AM",
-                  type: "activity",
-                  name: `${validatedData.interests[0] || 'Sightseeing'} Activity`,
-                  description: `Experience the best of ${validatedData.interests[0] || 'local culture'} in the area`,
-                  location: `Popular destination near ${validatedData.currentLocation}`,
-                  duration: "3 hours",
-                  cost: validatedData.budget === 'low' ? "₹500" : validatedData.budget === 'medium' ? "₹1,000" : "₹2,000"
-                },
-                {
-                  time: "1:00 PM",
-                  type: "lunch",
-                  name: "Local Restaurant",
-                  description: "Authentic local cuisine with great atmosphere",
-                  location: `Near ${validatedData.currentLocation}`,
-                  duration: "1.5 hours",
-                  cost: validatedData.budget === 'low' ? "₹300" : validatedData.budget === 'medium' ? "₹600" : "₹1,200"
-                }
-              ]
-            }))
-          };
+          // Generic template for other Indian locations - 2 different options
+          generatedItinerary = [
+            {
+              id: 1,
+              title: `${durationNum}-Day Heritage & Cultural Tour from ${validatedData.currentLocation}`,
+              summary: `${validatedData.interests.join(' + ')} ~ Heritage sites & temples ~ ${budgetRange}`,
+              totalDays: durationNum,
+              estimatedBudget: budgetRange,
+              days: [{
+                day: 1,
+                title: "🗓 Heritage & Spiritual Journey",
+                description: "Explore ancient temples, historical sites, and local culture",
+                totalDistance: "40-70 km",
+                activities: [
+                  {
+                    time: "7:00 AM", type: "breakfast", name: "🕖 Traditional South Indian Breakfast",
+                    description: "Authentic dosa, idli, vada at renowned local restaurant",
+                    location: `📍 Famous breakfast spot in ${validatedData.currentLocation}`, duration: "1 hour", cost: "₹150-300"
+                  },
+                  {
+                    time: "9:00 AM", type: "activity", name: `🕘 Ancient Temple Complex`,
+                    description: `Visit historic ${validatedData.interests[0] || 'heritage'} temple with intricate architecture`,
+                    location: `📍 Historical temple near ${validatedData.currentLocation}`, duration: "2.5 hours", cost: "₹50-150"
+                  },
+                  {
+                    time: "12:30 PM", type: "lunch", name: "🕧 Regional Thali Experience",
+                    description: "Complete traditional meal with local specialties and sweets",
+                    location: `📍 Heritage restaurant near ${validatedData.currentLocation}`, duration: "1.5 hours", cost: "₹400-700"
+                  },
+                  {
+                    time: "3:00 PM", type: "activity", name: "🕞 Local Art & Craft Center",
+                    description: "Traditional handicrafts, pottery, and local artisan workshops",
+                    location: `📍 Cultural center in ${validatedData.currentLocation}`, duration: "2 hours", cost: "₹200-500"
+                  }
+                ]
+              }]
+            },
+            {
+              id: 2,
+              title: `${durationNum}-Day Nature & Adventure from ${validatedData.currentLocation}`,
+              summary: `${validatedData.interests.join(' + ')} ~ Nature trails & scenic spots ~ ${budgetRange}`,
+              totalDays: durationNum,
+              estimatedBudget: budgetRange,
+              days: [{
+                day: 1,
+                title: "🗓 Nature & Adventure Expedition",
+                description: "Outdoor activities, scenic viewpoints, and natural attractions",
+                totalDistance: "50-80 km",
+                activities: [
+                  {
+                    time: "6:00 AM", type: "preparation", name: "🕕 Early Morning Start",
+                    description: "Prepare for outdoor adventure - water, snacks, comfortable shoes",
+                    location: `📍 Starting from ${validatedData.currentLocation}`, duration: "30 minutes", cost: "₹0"
+                  },
+                  {
+                    time: "7:00 AM", type: "travel", name: "🕖 Drive to Nature Spot",
+                    description: "Scenic drive to nearby hills or nature reserve",
+                    location: `📍 From ${validatedData.currentLocation}`, duration: "1.5 hours", cost: "₹300-600"
+                  },
+                  {
+                    time: "9:00 AM", type: "activity", name: "🕘 Nature Trek & Viewpoint",
+                    description: `Guided nature walk, bird watching, panoramic views`,
+                    location: `📍 Hill station near ${validatedData.currentLocation}`, duration: "3 hours", cost: "₹200-400"
+                  },
+                  {
+                    time: "1:00 PM", type: "lunch", name: "🕜 Outdoor Picnic Lunch",
+                    description: "Fresh air dining with packed local delicacies",
+                    location: `📍 Scenic spot near ${validatedData.currentLocation}`, duration: "1 hour", cost: "₹350-550"
+                  }
+                ]
+              }]
+            }
+          ];
         }
       }
       
       const itinerary = await storage.createItinerary({
         ...validatedData,
-        generatedItinerary
+        generatedItineraries: generatedItinerary
       });
 
       res.json(itinerary);

@@ -19,7 +19,7 @@ export const itineraries = pgTable("itineraries", {
   interests: text("interests").array().notNull(),
   explorationRange: integer("exploration_range").notNull(),
   travelHours: text("travel_hours").notNull(),
-  generatedItinerary: jsonb("generated_itinerary").notNull(),
+  generatedItineraries: jsonb("generated_itineraries").notNull(), // Array of multiple itinerary options
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -42,7 +42,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export const insertItinerarySchema = createInsertSchema(itineraries).omit({
   id: true,
   userId: true,
-  generatedItinerary: true,
+  generatedItineraries: true,
   createdAt: true,
 });
 

@@ -6,7 +6,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  createItinerary(itinerary: InsertItinerary & { generatedItinerary: any }): Promise<Itinerary>;
+  createItinerary(itinerary: InsertItinerary & { generatedItineraries: any }): Promise<Itinerary>;
   getItinerary(id: string): Promise<Itinerary | undefined>;
   
   createPayment(payment: InsertPayment): Promise<Payment>;
@@ -42,7 +42,7 @@ export class MemStorage implements IStorage {
     return user;
   }
 
-  async createItinerary(data: InsertItinerary & { generatedItinerary: any }): Promise<Itinerary> {
+  async createItinerary(data: InsertItinerary & { generatedItineraries: any }): Promise<Itinerary> {
     const id = randomUUID();
     const itinerary: Itinerary = {
       ...data,

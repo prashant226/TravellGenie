@@ -40,7 +40,8 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
     );
   }
 
-  const generatedData = itinerary?.generatedItinerary || {};
+  const generatedData = itinerary?.generatedItineraries || [];
+  const [selectedItinerary, setSelectedItinerary] = useState(0);
 
   const handleProceedToPayment = () => {
     setShowPricing(true);
@@ -54,9 +55,27 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
     <section className="py-16 bg-gray-50 min-h-screen">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h3 className="text-3xl font-bold text-gray-900 mb-4">Your Personalized Itinerary</h3>
-          <p className="text-gray-600">Here's a preview of your AI-generated trip plan</p>
+          <h3 className="text-3xl font-bold text-gray-900 mb-4">Your Personalized Itineraries</h3>
+          <p className="text-gray-600">Choose from {Array.isArray(generatedData) ? generatedData.length : 1} AI-generated trip options</p>
         </div>
+
+        {/* Multiple Itinerary Selection */}
+        {Array.isArray(generatedData) && generatedData.length > 1 && (
+          <div className="mb-8">
+            <div className="flex justify-center space-x-4">
+              {generatedData.map((itineraryOption: any, index: number) => (
+                <Button
+                  key={index}
+                  variant={selectedItinerary === index ? "default" : "outline"}
+                  onClick={() => setSelectedItinerary(index)}
+                  className="px-6 py-3"
+                >
+                  Option {index + 1}: {itineraryOption.title?.split(' from ')[0] || `Plan ${index + 1}`}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Trip Summary */}
         <Card className="mb-8">
@@ -73,7 +92,7 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                 <Calendar className="text-primary w-5 h-5" />
                 <div>
                   <div className="text-sm text-gray-600">Duration</div>
-                  <div className="font-medium">{generatedData.totalDays || itinerary?.duration} days</div>
+                  <div className="font-medium">{Array.isArray(generatedData) ? generatedData[selectedItinerary]?.totalDays || itinerary?.duration : generatedData.totalDays || itinerary?.duration} days</div>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
@@ -106,9 +125,22 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
           </div>
         </div>
 
+        {/* Current Selected Itinerary Details */}
+        {Array.isArray(generatedData) && generatedData[selectedItinerary] && (
+          <Card className="mb-8">
+            <CardContent className="p-6">
+              <h4 className="text-xl font-semibold mb-3">{generatedData[selectedItinerary].title}</h4>
+              <p className="text-gray-600 mb-4">{generatedData[selectedItinerary].summary}</p>
+              <div className="text-sm text-gray-500">
+                Estimated Budget: <span className="font-medium text-gray-700">{generatedData[selectedItinerary].estimatedBudget}</span>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Day-wise Itinerary */}
         <div className="space-y-8 mb-16">
-          {generatedData.days?.map((day: any, index: number) => (
+          {(Array.isArray(generatedData) ? generatedData[selectedItinerary]?.days : generatedData.days)?.map((day: any, index: number) => (
             <Card key={index} className="overflow-hidden">
               <div className="gradient-primary text-white p-6">
                 <div className="flex items-center justify-between">
