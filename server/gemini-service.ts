@@ -14,7 +14,9 @@ export async function generateItineraryWithGemini(request: ItineraryRequest) {
     throw new Error('Gemini API key not configured');
   }
 
-  const durationNum = request.duration.includes('3') ? 3 : request.duration.includes('2') ? 2 : 1;
+  // Parse duration properly - extract number from duration string
+  const durationMatch = request.duration.match(/(\d+)/);
+  const durationNum = durationMatch ? parseInt(durationMatch[1]) : 1;
   const budgetRange = request.budget === 'low' ? '₹1000-2000' : request.budget === 'medium' ? '₹2000-5000' : '₹5000+';
 
   const prompt = `Create 2 different authentic travel itineraries for ${request.currentLocation} with real places, actual restaurants, and genuine attractions.
@@ -35,23 +37,25 @@ CRITICAL: Use only REAL places that exist in ${request.currentLocation}. Include
 - Real distances and travel times
 - Genuine costs based on current prices
 
-Generate 2 different themed itineraries:
+Generate 2 different themed itineraries with ${durationNum} days each:
 1. Heritage & Culture focused
 2. Nature & Food focused
+
+CRITICAL: Create exactly ${durationNum} days for each itinerary. Each day must have 6-8 activities with proper timing.
 
 Format as JSON array with this exact structure:
 [
   {
     "id": 1,
-    "title": "Heritage & Culture - Day Trip from ${request.currentLocation}",
+    "title": "Heritage & Culture - ${durationNum} Day Trip from ${request.currentLocation}",
     "summary": "Cultural exploration ~ Real highlights ~ ${budgetRange}",
     "totalDays": ${durationNum},
     "estimatedBudget": "${budgetRange}",
     "days": [
-      {
-        "day": 1,
-        "title": "🗓 Cultural Heritage Tour",
-        "description": "Authentic cultural exploration",
+      ${Array.from({length: durationNum}, (_, i) => `{
+        "day": ${i + 1},
+        "title": "🗓 Day ${i + 1} - Cultural Heritage",
+        "description": "Day ${i + 1} cultural exploration activities",
         "totalDistance": "XX km total",
         "activities": [
           {
@@ -62,35 +66,53 @@ Format as JSON array with this exact structure:
             "location": "📍 Real Address, ${request.currentLocation}",
             "duration": "1 hour",
             "cost": "₹XXX-XXX"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": 2,
-    "title": "Nature & Food - Day Trip from ${request.currentLocation}",
-    "summary": "Nature exploration + Food tour ~ Real places ~ ${budgetRange}",
-    "totalDays": ${durationNum},
-    "estimatedBudget": "${budgetRange}",
-    "days": [
-      {
-        "day": 1,
-        "title": "🗓 Nature & Culinary Adventure",
-        "description": "Nature spots and authentic food",
-        "totalDistance": "XX km total",
-        "activities": [
+          },
           {
-            "time": "🕓 8:00 AM",
+            "time": "🕘 9:00 AM",
             "type": "activity",
-            "name": "REAL NATURE SPOT/PARK NAME",
-            "description": "What you can do there",
+            "name": "REAL CULTURAL SITE",
+            "description": "Historical significance and activities",
             "location": "📍 Real Location, ${request.currentLocation}",
             "duration": "2 hours",
             "cost": "₹XXX-XXX"
           }
         ]
-      }
+      }`).join(',\n      ')}
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Nature & Food - ${durationNum} Day Trip from ${request.currentLocation}",
+    "summary": "Nature exploration + Food tour ~ Real places ~ ${budgetRange}",
+    "totalDays": ${durationNum},
+    "estimatedBudget": "${budgetRange}",
+    "days": [
+      ${Array.from({length: durationNum}, (_, i) => `{
+        "day": ${i + 1},
+        "title": "🗓 Day ${i + 1} - Nature & Food",
+        "description": "Day ${i + 1} nature and culinary activities",
+        "totalDistance": "XX km total",
+        "activities": [
+          {
+            "time": "🕓 8:00 AM",
+            "type": "activity",
+            "name": "REAL NATURE SPOT",
+            "description": "Natural attractions and activities",
+            "location": "📍 Real Location, ${request.currentLocation}",
+            "duration": "2 hours",
+            "cost": "₹XXX-XXX"
+          },
+          {
+            "time": "🕙 10:30 AM",
+            "type": "breakfast",
+            "name": "REAL LOCAL FOOD PLACE",
+            "description": "Local specialties and dishes",
+            "location": "📍 Real Address, ${request.currentLocation}",
+            "duration": "1 hour",
+            "cost": "₹XXX-XXX"
+          }
+        ]
+      }`).join(',\n      ')}
     ]
   }
 ]

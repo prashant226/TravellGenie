@@ -39,13 +39,14 @@ Preferred communication style: Simple, everyday language.
 - **Fallback Storage**: In-memory storage implementation for development/testing
 
 **Recent Changes (Aug 2, 2025):**
+- ✅ Fixed duration mapping issue - now properly handles 7-day trips with correct number of days
+- ✅ Enhanced PDF generation with professional formatting, colors, and visual structure
+- ✅ Improved PDF layout to match website display with proper spacing and visual hierarchy
+- ✅ Fixed Gemini AI service to parse duration correctly from user selection
 - ✅ Migrated from OpenAI to Gemini API (gemini-2.5-flash) for real-time authentic itinerary generation
-- ✅ Implemented comprehensive Gemini AI service for generating real Mumbai/Bandra locations
+- ✅ Implemented comprehensive Gemini AI service for generating real locations
 - ✅ Created dual-themed itinerary options (Heritage & Culture vs Nature & Food)
-- ✅ Enhanced backend with authentic place generation using Google's latest AI model
 - ✅ Updated schema: `startLocation` → `currentLocation` to reflect user's starting point
-- ✅ Fixed React hooks error in frontend itinerary preview component
-- ✅ App now generates authentic travel plans with real restaurants and attractions using Gemini AI
 
 ### Authentication and Authorization
 - **Current State**: Basic user schema defined but authentication not yet implemented
