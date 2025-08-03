@@ -1,250 +1,192 @@
 import jsPDF from 'jspdf';
 import type { Itinerary } from '@shared/schema';
 
-async function generatePDFInternal(itinerary: any, plan: string) {
+export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const margin = 20;
+  const margin = 15;
   const contentWidth = pageWidth - (margin * 2);
   
   let yPosition = margin;
 
-  // Modern Header with gradient-like effect
-  doc.setFillColor(15, 23, 42); // Dark blue
-  doc.rect(0, 0, pageWidth, 50, 'F');
-  
-  doc.setFillColor(30, 58, 138); // Lighter blue
-  doc.rect(0, 40, pageWidth, 10, 'F');
+  // Clean header
+  doc.setFillColor(37, 99, 235);
+  doc.rect(0, 0, pageWidth, 35, 'F');
 
-  // Title with modern typography
-  doc.setFontSize(28);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(255, 255, 255);
-  doc.text('TravelGenie', pageWidth / 2, 25, { align: 'center' });
-  
-  doc.setFontSize(12);
-  doc.setFont('helvetica', 'normal');
-  doc.text('AI-Powered Travel Itinerary', pageWidth / 2, 35, { align: 'center' });
-
-  // Reset position after header
-  yPosition = 70;
-
-  // Trip Overview Card
-  doc.setFillColor(248, 250, 252);
-  doc.roundedRect(margin, yPosition, contentWidth, 60, 5, 5, 'F');
-  doc.setDrawColor(226, 232, 240);
-  doc.setLineWidth(0.5);
-  doc.roundedRect(margin, yPosition, contentWidth, 60, 5, 5, 'S');
-
-  // Trip title
   doc.setFontSize(20);
   doc.setFont('helvetica', 'bold');
-  doc.setTextColor(15, 23, 42);
-  const title = itinerary.generatedItinerary?.title || 'Travel Itinerary';
-  doc.text(title, margin + 10, yPosition + 15);
+  doc.setTextColor(255, 255, 255);
+  doc.text('TravelGenie Itinerary', pageWidth / 2, 22, { align: 'center' });
 
-  // Trip details in two columns
-  doc.setFontSize(11);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(51, 65, 85);
-  
-  const leftColumn = margin + 10;
-  const rightColumn = margin + (contentWidth / 2) + 10;
-  
-  doc.text(`📍 Starting from: ${itinerary.currentLocation || 'Unknown'}`, leftColumn, yPosition + 30);
-  doc.text(`⏱️ Duration: ${itinerary.generatedItinerary?.totalDays || itinerary.duration || 'Unknown'} days`, leftColumn, yPosition + 40);
-  doc.text(`👥 People: ${itinerary.peopleCount || 'Unknown'}`, rightColumn, yPosition + 30);
-  doc.text(`💰 Budget: ${itinerary.generatedItinerary?.estimatedBudget || itinerary.budget || 'Unknown'}`, rightColumn, yPosition + 40);
+  yPosition = 50;
 
-  yPosition += 80;
-
-  // Interests section with modern styling
-  if (itinerary.interests?.length > 0) {
-    doc.setFillColor(239, 246, 255);
-    const interestsHeight = 25;
-    doc.roundedRect(margin, yPosition, contentWidth, interestsHeight, 3, 3, 'F');
-    
-    doc.setFontSize(12);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(30, 64, 175);
-    doc.text('🎯 Your Interests', margin + 10, yPosition + 10);
-    
-    doc.setFontSize(10);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(51, 65, 85);
-    const interestsText = itinerary.interests.join(' • ');
-    doc.text(interestsText, margin + 10, yPosition + 18);
-    
-    yPosition += interestsHeight + 15;
-  }
-
-  // Days section with modern card design
-  const days = itinerary.generatedItinerary?.days || [];
-
-  for (let dayIndex = 0; dayIndex < days.length; dayIndex++) {
-    const day = days[dayIndex];
-    
-    // Check if we need a new page
-    if (yPosition > pageHeight - 100) {
-      doc.addPage();
-      yPosition = margin;
-    }
-
-    // Day header with modern card design
-    doc.setFillColor(16, 185, 129); // Emerald green
-    doc.roundedRect(margin, yPosition, contentWidth, 25, 5, 5, 'F');
-
+  // Trip overview section
+  const selectedPlan = itinerary.generatedItinerary;
+  if (selectedPlan) {
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(255, 255, 255);
-    doc.text(`Day ${day.day}: ${day.title || 'Untitled'}`, margin + 10, yPosition + 16);
+    doc.setTextColor(0, 0, 0);
+    doc.text(selectedPlan.title || 'Travel Plan', margin, yPosition);
+    yPosition += 10;
 
-    yPosition += 35;
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(60, 60, 60);
+    
+    doc.text(`Starting Location: ${itinerary.currentLocation}`, margin, yPosition);
+    yPosition += 8;
+    
+    doc.text(`Duration: ${selectedPlan.totalDays} days`, margin, yPosition);
+    yPosition += 8;
+    
+    doc.text(`People: ${itinerary.peopleCount}`, margin, yPosition);
+    yPosition += 8;
+    
+    doc.text(`Budget: ${selectedPlan.estimatedBudget}`, margin, yPosition);
+    yPosition += 15;
 
-    // Day description
-    if (day.description) {
-      doc.setFontSize(10);
-      doc.setFont('helvetica', 'italic');
-      doc.setTextColor(75, 85, 99);
-      const descLines = doc.splitTextToSize(day.description, contentWidth - 20);
-      doc.text(descLines, margin + 10, yPosition);
-      yPosition += descLines.length * 5 + 8;
-    }
-
-    // Total distance
-    if (day.totalDistance) {
-      doc.setFontSize(10);
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(99, 102, 241);
-      doc.text(`🗺️ Total Distance: ${day.totalDistance}`, margin + 10, yPosition);
-      yPosition += 12;
-    }
-
-    // Activities with modern card layout
-    const activities = day.activities || [];
-    for (let i = 0; i < activities.length; i++) {
-      const activity = activities[i];
-
+    // Process each day
+    const days = selectedPlan.days || [];
+    
+    for (const day of days) {
+      // Check if we need a new page
       if (yPosition > pageHeight - 60) {
         doc.addPage();
         yPosition = margin;
       }
 
-      // Activity card background
-      doc.setFillColor(255, 255, 255);
-      doc.roundedRect(margin + 5, yPosition, contentWidth - 10, 45, 3, 3, 'F');
-      doc.setDrawColor(229, 231, 235);
-      doc.setLineWidth(0.3);
-      doc.roundedRect(margin + 5, yPosition, contentWidth - 10, 45, 3, 3, 'S');
-
-      // Time badge with modern styling
-      const timeText = activity.time || 'N/A';
-      doc.setFillColor(59, 130, 246);
-      doc.roundedRect(margin + 10, yPosition + 5, 35, 12, 2, 2, 'F');
+      // Day header
+      doc.setFillColor(34, 197, 94);
+      doc.rect(margin, yPosition, contentWidth, 20, 'F');
       
-      doc.setFontSize(9);
+      doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(255, 255, 255);
-      doc.text(timeText, margin + 12, yPosition + 12);
+      doc.text(`Day ${day.day}: ${day.title?.replace('🗓 ', '') || 'Day Plan'}`, margin + 5, yPosition + 13);
+      
+      yPosition += 30;
 
-      // Activity name
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(15, 23, 42);
-      const activityName = activity.name || 'Unnamed Activity';
-      doc.text(activityName, margin + 50, yPosition + 12);
+      // Day description
+      if (day.description) {
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'italic');
+        doc.setTextColor(80, 80, 80);
+        const descLines = doc.splitTextToSize(day.description, contentWidth - 10);
+        doc.text(descLines, margin + 5, yPosition);
+        yPosition += (descLines.length * 4) + 8;
+      }
 
-      // Activity description
-      if (activity.description) {
+      // Total distance
+      if (day.totalDistance) {
         doc.setFontSize(9);
         doc.setFont('helvetica', 'normal');
-        doc.setTextColor(51, 65, 85);
-        const descLines = doc.splitTextToSize(activity.description, contentWidth - 60);
-        doc.text(descLines, margin + 15, yPosition + 22);
+        doc.setTextColor(100, 100, 100);
+        doc.text(`Total Distance: ${day.totalDistance}`, margin + 5, yPosition);
+        yPosition += 12;
       }
 
-      // Activity details in a clean row
-      let detailsY = yPosition + 35;
-      doc.setFontSize(8);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(107, 114, 128);
+      // Activities
+      const activities = day.activities || [];
+      for (let i = 0; i < activities.length; i++) {
+        const activity = activities[i];
 
-      if (activity.location) {
-        const cleanLocation = activity.location.replace(/📍\s?/g, '').trim();
-        doc.text(`📍 ${cleanLocation}`, margin + 15, detailsY);
-      }
+        // Check page space
+        if (yPosition > pageHeight - 40) {
+          doc.addPage();
+          yPosition = margin;
+        }
 
-      if (activity.duration) {
-        doc.text(`⏱️ ${activity.duration}`, margin + 80, detailsY);
-      }
+        // Activity container
+        doc.setDrawColor(220, 220, 220);
+        doc.setLineWidth(0.5);
+        doc.rect(margin + 5, yPosition, contentWidth - 10, 30, 'S');
 
-      if (activity.cost) {
-        // Format cost consistently
-        const formatCost = (costStr: string) => {
-          let cleanCost = costStr.replace(/₹/g, '').trim();
-          const rangeMatch = cleanCost.match(/(\d+)\s*[-–]\s*(\d+)/);
-          if (rangeMatch) {
-            return `₹${rangeMatch[1]} - ₹${rangeMatch[2]}`;
-          }
-          const singleMatch = cleanCost.match(/(\d+)/);
-          if (singleMatch) {
-            return `₹${singleMatch[1]}`;
-          }
-          return costStr.startsWith('₹') ? costStr : `₹${costStr}`;
-        };
+        // Time badge
+        if (activity.time) {
+          const timeText = activity.time.replace(/🕐|🕑|🕒|🕓|🕔|🕕|🕖|🕗|🕘|🕙|🕚|🕛|🕜|🕝|🕞|🕟|🕠|🕡|🕢|🕣|🕤|🕥|🕦|🕧/g, '').trim();
+          doc.setFillColor(59, 130, 246);
+          doc.rect(margin + 8, yPosition + 3, 25, 8, 'F');
+          
+          doc.setFontSize(7);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(255, 255, 255);
+          doc.text(timeText, margin + 10, yPosition + 8);
+        }
+
+        // Activity name
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(0, 0, 0);
+        const activityName = activity.name || 'Activity';
+        doc.text(activityName, margin + 40, yPosition + 8);
+
+        // Activity description
+        if (activity.description) {
+          doc.setFontSize(8);
+          doc.setFont('helvetica', 'normal');
+          doc.setTextColor(60, 60, 60);
+          const activityDesc = doc.splitTextToSize(activity.description, contentWidth - 50);
+          doc.text(activityDesc, margin + 8, yPosition + 15);
+        }
+
+        // Activity details on bottom line
+        doc.setFontSize(7);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(100, 100, 100);
         
-        doc.text(`💰 ${formatCost(activity.cost)}`, margin + 120, detailsY);
+        let detailsText = '';
+        
+        if (activity.location) {
+          const cleanLocation = activity.location.replace(/📍\s?/g, '').trim();
+          detailsText += `Location: ${cleanLocation}`;
+        }
+        
+        if (activity.duration) {
+          if (detailsText) detailsText += ' | ';
+          detailsText += `Duration: ${activity.duration}`;
+        }
+        
+        if (activity.cost) {
+          if (detailsText) detailsText += ' | ';
+          // Format cost properly
+          let costText = activity.cost;
+          if (costText.includes('-')) {
+            const parts = costText.replace(/₹/g, '').split('-');
+            if (parts.length === 2) {
+              costText = `₹${parts[0].trim()} - ₹${parts[1].trim()}`;
+            }
+          } else if (!costText.startsWith('₹')) {
+            costText = `₹${costText}`;
+          }
+          detailsText += `Cost: ${costText}`;
+        }
+        
+        if (detailsText) {
+          doc.text(detailsText, margin + 8, yPosition + 25);
+        }
+
+        yPosition += 35;
       }
 
-      yPosition += 55;
-
-      // Add separator line between activities (except last one)
-      if (i < activities.length - 1) {
-        doc.setDrawColor(229, 231, 235);
-        doc.setLineWidth(0.2);
-        doc.line(margin + 10, yPosition - 5, pageWidth - margin - 10, yPosition - 5);
-      }
+      yPosition += 10; // Space between days
     }
-
-    yPosition += 10; // Space between days
   }
 
-  // Footer with modern styling
+  // Footer
   const totalPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
-    
-    // Footer background
-    doc.setFillColor(248, 250, 252);
-    doc.rect(0, pageHeight - 20, pageWidth, 20, 'F');
-    
-    // Footer text
     doc.setFontSize(8);
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(107, 114, 128);
-    doc.text(`Generated by TravelGenie AI • Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
-    
-    // Generate timestamp
-    const now = new Date();
-    const timestamp = now.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-    doc.text(`Generated on ${timestamp}`, margin, pageHeight - 6);
+    doc.setTextColor(120, 120, 120);
+    doc.text(`Generated by TravelGenie | Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
   }
 
-  // Generate filename and save
+  // Save with clean filename
   const location = itinerary.currentLocation?.replace(/[^a-z0-9]/gi, '_') || 'Travel';
-  const dayCount = itinerary.generatedItinerary?.totalDays || itinerary.duration || 'Multi';
+  const dayCount = selectedPlan?.totalDays || 'Multi';
   const filename = `TravelGenie_${location}_${dayCount}Days.pdf`;
   
   doc.save(filename);
-}
-
-export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
-  return generatePDFInternal(itinerary, selectedItinerary.toString());
 }

@@ -51,6 +51,10 @@ Preferred communication style: Simple, everyday language.
 - ✅ Created intelligent image search system with location-specific keywords (Bangalore, Indian cuisine, temples)
 - ✅ Added image caching and rate limiting for optimal API usage
 - ✅ Enhanced itinerary generation to include photographer credits for real-time images
+- ✅ Fixed card formatting with uniform orientation and proper time display (🕐 7:00 AM format)
+- ✅ Implemented consistent currency formatting (₹400 - ₹500 for ranges)
+- ✅ Completely redesigned PDF generator with clean, professional layout and proper spacing
+- ✅ Fixed PDF text overlapping issues and improved content alignment
 
 **Previous Changes (Aug 2, 2025):**
 - ✅ Fixed duration mapping issue - now properly handles 7-day trips with correct number of days
