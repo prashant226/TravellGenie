@@ -289,6 +289,29 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                       return cleanTime || '⏰';
                     };
 
+                    // Format cost to ensure proper currency display
+                    const formatCost = (costStr?: string) => {
+                      if (!costStr) return '';
+                      
+                      // Remove any existing currency symbols to avoid duplication
+                      let cleanCost = costStr.replace(/₹/g, '').trim();
+                      
+                      // Handle range format (e.g., "400-500" or "400 - 500")
+                      const rangeMatch = cleanCost.match(/(\d+)\s*[-–]\s*(\d+)/);
+                      if (rangeMatch) {
+                        return `₹${rangeMatch[1]} - ₹${rangeMatch[2]}`;
+                      }
+                      
+                      // Handle single number (e.g., "400")
+                      const singleMatch = cleanCost.match(/(\d+)/);
+                      if (singleMatch) {
+                        return `₹${singleMatch[1]}`;
+                      }
+                      
+                      // If no number pattern found, add currency symbol to original
+                      return costStr.startsWith('₹') ? costStr : `₹${costStr}`;
+                    };
+
                     // Use real-time Unsplash image if available from server
                     const displayImageUrl = activity.image?.url || getActivityImage(activityType, activity.name || '');
                     const imageAlt = activity.image?.alt || activity.name || 'Activity';
@@ -372,7 +395,7 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                               )}
                               {activity.cost && (
                                 <div className="flex items-center bg-gradient-to-r from-green-50 to-green-100 text-green-800 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm">
-                                  {activity.cost}
+                                  {formatCost(activity.cost)}
                                 </div>
                               )}
                             </div>

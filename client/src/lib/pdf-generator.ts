@@ -154,9 +154,23 @@ export async function generatePDF(itinerary: any, plan: string) {
       }
 
       if (activity.cost) {
+        // Format cost consistently for PDF
+        const formatCost = (costStr: string) => {
+          let cleanCost = costStr.replace(/₹/g, '').trim();
+          const rangeMatch = cleanCost.match(/(\d+)\s*[-–]\s*(\d+)/);
+          if (rangeMatch) {
+            return `₹${rangeMatch[1]} - ₹${rangeMatch[2]}`;
+          }
+          const singleMatch = cleanCost.match(/(\d+)/);
+          if (singleMatch) {
+            return `₹${singleMatch[1]}`;
+          }
+          return costStr.startsWith('₹') ? costStr : `₹${costStr}`;
+        };
+        
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
-        doc.text(`Cost: ${activity.cost}`, 25, yPosition);
+        doc.text(`Cost: ${formatCost(activity.cost)}`, 25, yPosition);
         yPosition += 7;
       }
 
