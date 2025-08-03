@@ -21,24 +21,8 @@ export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
 
   yPosition = 50;
 
-  // Trip overview section - handle both old and new data structures
-  let selectedPlan = itinerary.generatedItinerary;
-  
-  // If generatedItinerary doesn't exist, check generatedItineraries array
-  if (!selectedPlan && itinerary.generatedItineraries && Array.isArray(itinerary.generatedItineraries)) {
-    selectedPlan = itinerary.generatedItineraries[selectedItinerary] || itinerary.generatedItineraries[0];
-  }
-  
-  // Fallback to create basic structure if no plan exists
-  if (!selectedPlan) {
-    selectedPlan = {
-      title: 'Travel Itinerary',
-      totalDays: itinerary.duration || '1',
-      estimatedBudget: itinerary.budget || 'Not specified',
-      days: []
-    };
-  }
-  
+  // Trip overview section
+  const selectedPlan = itinerary.generatedItinerary;
   if (selectedPlan) {
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
