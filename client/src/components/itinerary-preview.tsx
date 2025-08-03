@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, MapPin, Users, Calendar, Download, ExternalLink } from "lucide-react";
+import { Clock, MapPin, Users, Calendar, Download } from "lucide-react";
 import { useLocation } from "wouter";
 import PricingPlans from "@/components/pricing-plans";
 import type { Itinerary } from "@shared/schema";
@@ -312,15 +312,7 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                       return costStr.startsWith('₹') ? costStr : `₹${costStr}`;
                     };
 
-                    // Generate Google Maps link from location
-                    const generateMapsLink = (location?: string, activityName?: string) => {
-                      // Clean location by removing emoji and extra characters
-                      const cleanLocation = location?.replace(/📍\s?/g, '').trim() || activityName || '';
-                      
-                      // Create Google Maps search URL
-                      const searchQuery = encodeURIComponent(cleanLocation);
-                      return `https://www.google.com/maps/search/?api=1&query=${searchQuery}`;
-                    };
+
 
                     // Use real-time Unsplash image if available from server
                     const displayImageUrl = activity.image?.url || getActivityImage(activityType, activity.name || '');
@@ -398,16 +390,10 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                             <p className="text-gray-600 leading-relaxed text-sm">{activity.description}</p>
                             <div className="flex flex-wrap items-center gap-2 pt-3">
                               {activity.location && (
-                                <a 
-                                  href={generateMapsLink(activity.location, activity.name)} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer"
-                                  className="flex items-center bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 hover:from-blue-100 hover:to-blue-200 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm transition-all duration-200 hover:shadow-md cursor-pointer group"
-                                >
+                                <div className="flex items-center bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm">
                                   <MapPin className="w-3 h-3 mr-1.5" />
                                   {activity.location.replace('📍 ', '')}
-                                  <ExternalLink className="w-3 h-3 ml-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-                                </a>
+                                </div>
                               )}
                               {activity.cost && (
                                 <div className="flex items-center bg-gradient-to-r from-green-50 to-green-100 text-green-800 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm">

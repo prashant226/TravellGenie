@@ -135,26 +135,14 @@ export async function generatePDF(itinerary: any, plan: string) {
         yPosition += lines.length * 6 + 5;
       }
 
-      // Location with map link
+      // Location with clear formatting
       if (activity.location) {
-        const cleanLocation = activity.location.replace(/📍\s?/g, '').trim();
-        const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanLocation)}`;
-        
         doc.setFontSize(11);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(34, 197, 94); // Green color
-        doc.text(`Location: ${cleanLocation}`, 25, yPosition);
-        
-        // Add clickable link annotation
-        doc.link(25, yPosition - 6, 150, 12, { url: mapsLink });
-        
-        doc.setTextColor(0, 102, 204); // Blue color for link
-        doc.setFontSize(9);
-        doc.setFont('helvetica', 'normal');
-        doc.text('(Click to open in Google Maps)', 25, yPosition + 8);
-        
+        doc.text(`Location: ${activity.location}`, 25, yPosition);
         doc.setTextColor(0, 0, 0);
-        yPosition += 16;
+        yPosition += 8;
       }
 
       // Duration and cost on separate lines for clarity
