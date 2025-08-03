@@ -30,15 +30,9 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/50 relative overflow-hidden">
-      {/* Subtle background pattern */}
-      <div className="absolute inset-0 opacity-30">
-        <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl animate-blob"></div>
-        <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"></div>
-      </div>
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md shadow-sm border-b border-white/20 relative z-50">
+      <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center cursor-pointer" onClick={handleBackToHero}>
@@ -116,11 +110,8 @@ export default function Home() {
           </section>
 
           {/* Features Section */}
-          <section id="features" className="py-24 bg-gradient-to-b from-slate-50/80 via-white to-blue-50/30 relative overflow-hidden">
-            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1524654458049-e36be0721fa2?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')] opacity-3 bg-cover bg-center"></div>
-            {/* Subtle floating elements */}
-            <div className="absolute top-20 right-20 w-32 h-32 bg-gradient-to-br from-blue-200/40 to-purple-200/40 rounded-full blur-2xl"></div>
-            <div className="absolute bottom-20 left-20 w-32 h-32 bg-gradient-to-br from-green-200/40 to-blue-200/40 rounded-full blur-2xl"></div>
+          <section id="features" className="py-24 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden">
+            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1524654458049-e36be0721fa2?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')] opacity-5 bg-cover bg-center"></div>
             <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-20">
                 <h3 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Why Choose TravelGenie?</h3>
@@ -214,8 +205,7 @@ export default function Home() {
           </section>
 
           {/* Footer */}
-          <footer className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-white py-12 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-purple-600/10"></div>
+          <footer className="bg-gray-900 text-white py-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid md:grid-cols-4 gap-8">
                 <div>
@@ -280,25 +270,14 @@ export default function Home() {
 
       {/* Loading State */}
       {appState === "loading" && (
-        <section className="py-20 bg-gradient-to-br from-blue-50/40 via-white to-purple-50/40 min-h-screen flex items-center justify-center relative overflow-hidden">
-          {/* Subtle background elements */}
-          <div className="absolute top-20 left-20 w-40 h-40 bg-blue-200/30 rounded-full blur-2xl animate-blob"></div>
-          <div className="absolute bottom-20 right-20 w-40 h-40 bg-purple-200/30 rounded-full blur-2xl animate-blob animation-delay-2000"></div>
-          
-          <div className="max-w-2xl mx-auto px-4 text-center relative z-10">
-            <div className="relative mb-8">
-              <div className="w-20 h-20 mx-auto mb-6 relative">
-                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 animate-spin"></div>
-                <div className="absolute inset-2 rounded-full bg-white"></div>
-                <div className="absolute inset-6 rounded-full bg-gradient-to-r from-blue-500 to-purple-600"></div>
-              </div>
+        <section className="py-20 bg-white min-h-screen flex items-center justify-center">
+          <div className="max-w-2xl mx-auto px-4 text-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-6"></div>
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">Creating Your Perfect Itinerary</h3>
+            <p className="text-gray-600 mb-8">Our AI is analyzing thousands of destinations, restaurants, and activities to create your personalized trip...</p>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="bg-primary h-2 rounded-full animate-pulse" style={{width: '75%'}}></div>
             </div>
-            <h3 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-4">Creating Your Perfect Itinerary</h3>
-            <p className="text-gray-600 mb-8 text-lg">Our AI is analyzing thousands of destinations, restaurants, and activities to create your personalized trip...</p>
-            <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full animate-pulse shadow-lg" style={{width: '75%'}}></div>
-            </div>
-            <p className="text-sm text-gray-500 mt-4">This usually takes 30-60 seconds</p>
           </div>
         </section>
       )}
