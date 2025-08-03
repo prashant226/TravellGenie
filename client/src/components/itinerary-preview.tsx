@@ -51,15 +51,32 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
   };
 
   const handleDownload = async () => {
-    if (!itinerary) return;
+    console.log('Download button clicked');
+    console.log('Itinerary data:', itinerary);
+    console.log('Generated data:', generatedData);
+    console.log('Selected itinerary index:', selectedItinerary);
+    
+    if (!itinerary) {
+      console.error('No itinerary data available');
+      toast({
+        title: "Download Error", 
+        description: "No itinerary data available. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     try {
       // Create a complete itinerary object with the selected option
       const selectedOption = Array.isArray(generatedData) ? generatedData[selectedItinerary] : generatedData;
+      console.log('Selected option:', selectedOption);
+      
       const completeItinerary = {
         ...itinerary,
         generatedItinerary: selectedOption
       };
+      
+      console.log('Complete itinerary for PDF:', completeItinerary);
       
       await generatePDF(completeItinerary, selectedItinerary);
       toast({
@@ -94,21 +111,31 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
             <div className="text-center mb-4">
               <h4 className="text-lg font-semibold text-gray-900">Choose Your Preferred Itinerary</h4>
               <p className="text-gray-600 text-sm">Select from {generatedData.length} AI-generated options</p>
+              <div className="text-xs text-blue-600 mt-2">Currently showing: Option {selectedItinerary + 1}</div>
             </div>
             <div className="flex justify-center space-x-4 flex-wrap gap-2">
               {generatedData.map((itineraryOption: any, index: number) => (
                 <Button
-                  key={index}
+                  key={`option-${index}`}
                   variant={selectedItinerary === index ? "default" : "outline"}
-                  onClick={() => {
-                    console.log('Selecting itinerary option:', index, itineraryOption);
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Button clicked for option:', index);
+                    console.log('Current selectedItinerary:', selectedItinerary);
+                    console.log('Itinerary option data:', itineraryOption);
                     setSelectedItinerary(index);
+                    console.log('After setSelectedItinerary, new value should be:', index);
                   }}
-                  className={`px-6 py-3 transition-all duration-200 ${
+                  className={`px-6 py-3 transition-all duration-200 cursor-pointer ${
                     selectedItinerary === index 
                       ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg transform scale-105' 
-                      : 'hover:shadow-md'
+                      : 'hover:shadow-md border-2 border-gray-300 hover:border-blue-400'
                   }`}
+                  style={{ 
+                    minWidth: '200px',
+                    pointerEvents: 'auto'
+                  }}
                 >
                   Option {index + 1}: {itineraryOption.title?.split(' from ')[0] || `Plan ${index + 1}`}
                 </Button>
@@ -120,6 +147,10 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
         {/* Trip Summary */}
         <Card className="mb-8">
           <CardContent className="p-6">
+            {/* Debug info */}
+            <div className="mb-4 p-2 bg-blue-50 rounded text-xs text-blue-700">
+              Debug: Selected Option {selectedItinerary + 1} | Total Options: {Array.isArray(generatedData) ? generatedData.length : 1}
+            </div>
             <div className="grid md:grid-cols-4 gap-4">
               <div className="flex items-center space-x-2">
                 <MapPin className="text-primary w-5 h-5" />
@@ -461,9 +492,14 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
               
               <div className="space-y-4">
                 <Button 
-                  onClick={handleDownload}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleDownload();
+                  }}
                   size="lg"
-                  className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+                  className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white cursor-pointer"
+                  style={{ pointerEvents: 'auto' }}
                 >
                   <Download className="mr-2 w-5 h-5" />
                   Download Complete Itinerary (FREE)
