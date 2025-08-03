@@ -264,12 +264,37 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                       return defaultImages[Math.floor(Math.random() * defaultImages.length)];
                     };
 
+                    // Format time consistently
+                    const formatTime = (timeStr?: string) => {
+                      if (!timeStr) return '⏰';
+                      
+                      // Handle various time formats - remove clock emojis
+                      const cleanTime = timeStr.replace(/🕐|🕑|🕒|🕓|🕔|🕕|🕖|🕗|🕘|🕙|🕚|🕛|🕜|🕝|🕞|🕟|🕠|🕡|🕢|🕣|🕤|🕥|🕦|🕧/g, '').trim();
+                      
+                      // If already in proper format, return as is
+                      if (cleanTime.match(/^\d{1,2}:\d{2}\s?(AM|PM)$/i)) {
+                        return cleanTime.toUpperCase();
+                      }
+                      
+                      // If in 24-hour format, convert to 12-hour
+                      const timeMatch = cleanTime.match(/(\d{1,2}):(\d{2})/);
+                      if (timeMatch) {
+                        const hours = parseInt(timeMatch[1]);
+                        const minutes = timeMatch[2];
+                        const ampm = hours >= 12 ? 'PM' : 'AM';
+                        const displayHours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
+                        return `${displayHours}:${minutes} ${ampm}`;
+                      }
+                      
+                      return cleanTime || '⏰';
+                    };
+
                     // Use real-time Unsplash image if available from server
                     const displayImageUrl = activity.image?.url || getActivityImage(activityType, activity.name || '');
                     const imageAlt = activity.image?.alt || activity.name || 'Activity';
 
                     return (
-                      <div key={actIndex} className={`activity-card activity-type-${activityType} p-6 flex items-start space-x-6`}>
+                      <div key={actIndex} className={`activity-card activity-type-${activityType} p-6 flex items-start space-x-6 bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1`}>
                         <div className="flex-shrink-0">
                           <div className="relative">
                             <img 
@@ -319,33 +344,34 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                                   ? 'secondary' 
                                   : 'outline'
                                 }
-                                className="px-2 py-1 text-xs font-bold shadow-lg"
+                                className="px-3 py-1.5 text-xs font-bold shadow-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white border-none"
                               >
-                                {activity.time}
+                                🕐 {formatTime(activity.time)}
                               </Badge>
                             </div>
                           </div>
                         </div>
                         
-                        <div className="flex-1">
-                          <div className="space-y-2">
-                            <h5 className="text-xl font-bold text-gray-900">{activity.name}</h5>
-                            <p className="text-gray-600 leading-relaxed">{activity.description}</p>
-                            <div className="flex items-center text-sm text-gray-500 space-x-6 pt-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between">
+                              <h5 className="text-xl font-bold text-gray-900 leading-tight">{activity.name}</h5>
+                              <div className="flex-shrink-0 ml-3">
+                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r from-green-100 to-blue-100 text-green-800 border border-green-200">
+                                  {activity.duration || '1 hour'}
+                                </span>
+                              </div>
+                            </div>
+                            <p className="text-gray-600 leading-relaxed text-sm">{activity.description}</p>
+                            <div className="flex flex-wrap items-center gap-2 pt-3">
                               {activity.location && (
-                                <div className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
-                                  <MapPin className="w-3 h-3 mr-1" />
-                                  {activity.location}
-                                </div>
-                              )}
-                              {activity.duration && (
-                                <div className="flex items-center bg-blue-100 px-3 py-1 rounded-full">
-                                  <Clock className="w-3 h-3 mr-1" />
-                                  {activity.duration}
+                                <div className="flex items-center bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm">
+                                  <MapPin className="w-3 h-3 mr-1.5" />
+                                  {activity.location.replace('📍 ', '')}
                                 </div>
                               )}
                               {activity.cost && (
-                                <div className="flex items-center bg-green-100 px-3 py-1 rounded-full">
+                                <div className="flex items-center bg-gradient-to-r from-green-50 to-green-100 text-green-800 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm">
                                   <span className="mr-1">₹</span>
                                   {activity.cost}
                                 </div>
