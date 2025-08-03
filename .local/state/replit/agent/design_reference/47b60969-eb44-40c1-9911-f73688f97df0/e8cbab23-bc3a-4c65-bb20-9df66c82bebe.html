@@ -1,0 +1,840 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelGenie - AI-Powered Trip Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        secondary: {
+                            500: '#10b981',
+                            600: '#059669',
+                        },
+                        accent: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="font-inter bg-gray-50">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-map-marked-alt text-primary-600 text-2xl mr-3"></i>
+                    <h1 class="text-xl font-bold text-gray-900">TravelGenie</h1>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="text-gray-600 hover:text-primary-600 transition-colors">How it works</a>
+                    <a href="#" class="text-gray-600 hover:text-primary-600 transition-colors">Pricing</a>
+                    <button class="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors">
+                        Get Started
+                    </button>
+                </div>
+                <button class="md:hidden">
+                    <i class="fas fa-bars text-gray-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: Hero Section -->
+    <section class="relative bg-gradient-to-br from-primary-600 to-primary-700 text-white">
+        <!-- A stunning mountain landscape with snow-capped peaks and a crystal clear lake -->
+        <div class="absolute inset-0 bg-black bg-opacity-20" style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080'); background-size: cover; background-position: center;"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+            <div class="text-center">
+                <h2 class="text-4xl md:text-6xl font-bold mb-6">
+                    Plan Your Perfect Trip with <span class="text-accent-500">AI</span>
+                </h2>
+                <p class="text-xl md:text-2xl mb-8 text-blue-100 max-w-3xl mx-auto">
+                    Get personalized day-by-day itineraries based on your location, budget, and interests. Let AI handle the planning while you focus on the adventure.
+                </p>
+                <button id="startPlanningBtn" class="bg-accent-500 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-accent-600 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                    <i class="fas fa-magic mr-2"></i>
+                    Start Planning Your Trip
+                </button>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Hero Section -->
+
+    <!-- @COMPONENT: Planning Form -->
+    <section id="planningForm" class="py-16 bg-white hidden">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Progress Steps -->
+            <div class="mb-12">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center">
+                        <div class="flex items-center text-primary-600">
+                            <div class="rounded-full bg-primary-600 text-white w-8 h-8 flex items-center justify-center text-sm font-semibold">1</div>
+                            <span class="ml-2 font-medium">Basic Info</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 h-1 bg-gray-200 mx-4"></div>
+                    <div class="flex items-center">
+                        <div class="flex items-center text-gray-400">
+                            <div class="rounded-full bg-gray-200 text-gray-600 w-8 h-8 flex items-center justify-center text-sm font-semibold">2</div>
+                            <span class="ml-2 font-medium">Preferences</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 h-1 bg-gray-200 mx-4"></div>
+                    <div class="flex items-center">
+                        <div class="flex items-center text-gray-400">
+                            <div class="rounded-full bg-gray-200 text-gray-600 w-8 h-8 flex items-center justify-center text-sm font-semibold">3</div>
+                            <span class="ml-2 font-medium">Review</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 1: Basic Information -->
+            <div id="step1" class="space-y-8">
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Let's start with the basics</h3>
+                    <p class="text-gray-600">Tell us about your trip preferences</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-map-marker-alt text-primary-600 mr-2"></i>
+                                Starting Location
+                            </label>
+                            <input type="text" data-bind="trip.startLocation" placeholder="Mumbai, Maharashtra" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-users text-primary-600 mr-2"></i>
+                                Number of People
+                            </label>
+                            <select data-bind="trip.peopleCount" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                <option value="">Select</option>
+                                <option value="1">Just me</option>
+                                <option value="2">2 people</option>
+                                <option value="3-4">3-4 people</option>
+                                <option value="5+">5+ people</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-calendar-alt text-primary-600 mr-2"></i>
+                                Trip Duration
+                            </label>
+                            <select data-bind="trip.duration" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                <option value="">Select days</option>
+                                <option value="1">1 day</option>
+                                <option value="2">2 days</option>
+                                <option value="3">3 days</option>
+                                <option value="4-5">4-5 days</option>
+                                <option value="7+">1 week+</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-3">
+                                <i class="fas fa-wallet text-primary-600 mr-2"></i>
+                                Budget Range
+                            </label>
+                            <div class="space-y-3">
+                                <label class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                    <input type="radio" name="budget" value="low" class="text-primary-600 focus:ring-primary-500">
+                                    <div class="ml-3">
+                                        <div class="font-medium text-gray-900">Budget Friendly</div>
+                                        <div class="text-sm text-gray-600">₹1,000 - ₹3,000 per day</div>
+                                    </div>
+                                </label>
+                                <label class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                    <input type="radio" name="budget" value="medium" class="text-primary-600 focus:ring-primary-500">
+                                    <div class="ml-3">
+                                        <div class="font-medium text-gray-900">Comfortable</div>
+                                        <div class="text-sm text-gray-600">₹3,000 - ₹7,000 per day</div>
+                                    </div>
+                                </label>
+                                <label class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                    <input type="radio" name="budget" value="high" class="text-primary-600 focus:ring-primary-500">
+                                    <div class="ml-3">
+                                        <div class="font-medium text-gray-900">Luxury</div>
+                                        <div class="text-sm text-gray-600">₹7,000+ per day</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button id="nextStep1" class="bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700 transition-colors">
+                        Next Step <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Preferences (Hidden by default) -->
+            <div id="step2" class="space-y-8 hidden">
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">What interests you most?</h3>
+                    <p class="text-gray-600">Select your travel preferences</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">
+                            <i class="fas fa-heart text-primary-600 mr-2"></i>
+                            Your Interests
+                        </label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="checkbox" name="interests" value="nature" class="text-primary-600 focus:ring-primary-500">
+                                <span class="ml-2 text-sm">🌲 Nature</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="checkbox" name="interests" value="food" class="text-primary-600 focus:ring-primary-500">
+                                <span class="ml-2 text-sm">🍽️ Food</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="checkbox" name="interests" value="adventure" class="text-primary-600 focus:ring-primary-500">
+                                <span class="ml-2 text-sm">🏔️ Adventure</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="checkbox" name="interests" value="culture" class="text-primary-600 focus:ring-primary-500">
+                                <span class="ml-2 text-sm">🏛️ Culture</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="checkbox" name="interests" value="relaxation" class="text-primary-600 focus:ring-primary-500">
+                                <span class="ml-2 text-sm">🧘 Relaxation</span>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                <input type="checkbox" name="interests" value="nightlife" class="text-primary-600 focus:ring-primary-500">
+                                <span class="ml-2 text-sm">🌃 Nightlife</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-route text-primary-600 mr-2"></i>
+                                Exploration Range (km)
+                            </label>
+                            <input type="range" data-bind="trip.range" min="50" max="500" value="200" 
+                                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider">
+                            <div class="flex justify-between text-sm text-gray-600 mt-1">
+                                <span>50km</span>
+                                <span id="rangeValue">200km</span>
+                                <span>500km</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-clock text-primary-600 mr-2"></i>
+                                Daily Travel Hours
+                            </label>
+                            <select data-bind="trip.travelHours" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                <option value="">Select hours</option>
+                                <option value="2-3">2-3 hours</option>
+                                <option value="4-5">4-5 hours</option>
+                                <option value="6-7">6-7 hours</option>
+                                <option value="8+">8+ hours</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between">
+                    <button id="prevStep2" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i> Previous
+                    </button>
+                    <button id="generateItinerary" class="bg-secondary-600 text-white px-6 py-3 rounded-lg hover:bg-secondary-700 transition-colors">
+                        <i class="fas fa-magic mr-2"></i> Generate My Itinerary
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Planning Form -->
+
+    <!-- @COMPONENT: Loading State -->
+    <section id="loadingSection" class="py-20 bg-white hidden">
+        <div class="max-w-2xl mx-auto px-4 text-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-600 mx-auto mb-6"></div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-4">Creating Your Perfect Itinerary</h3>
+            <p class="text-gray-600 mb-8">Our AI is analyzing thousands of destinations, restaurants, and activities to create your personalized trip...</p>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-primary-600 h-2 rounded-full animate-pulse" style="width: 75%"></div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Loading State -->
+
+    <!-- @COMPONENT: Itinerary Preview -->
+    <section id="itineraryPreview" class="py-16 bg-gray-50 hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-900 mb-4">Your Personalized Itinerary</h3>
+                <p class="text-gray-600">Here's a preview of your AI-generated trip plan</p>
+            </div>
+
+            <!-- Day-wise Itinerary -->
+            <!-- @MAP: itinerary.days.map(day => ( -->
+            <div class="space-y-8">
+                <!-- Day 1 -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="bg-gradient-to-r from-primary-600 to-primary-700 text-white p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-2xl font-bold">Day 1</h4>
+                                <p class="text-blue-100">Mumbai to Lonavala Adventure</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-blue-100">Distance</div>
+                                <div class="text-lg font-semibold">83 km</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <div class="space-y-6">
+                            <!-- Morning -->
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-shrink-0 w-20 text-center">
+                                    <div class="bg-accent-100 text-accent-700 px-3 py-1 rounded-full text-sm font-medium">
+                                        7:00 AM
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-start space-x-4">
+                                        <!-- A cozy breakfast cafe with wooden tables and morning sunlight -->
+                                        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=200" 
+                                             alt="Breakfast cafe" class="w-20 h-16 object-cover rounded-lg">
+                                        <div>
+                                            <h5 class="font-semibold text-gray-900">Breakfast at Cafe Mocha</h5>
+                                            <p class="text-gray-600 text-sm">Start your day with South Indian delicacies</p>
+                                            <div class="flex items-center text-sm text-gray-500 mt-1">
+                                                <i class="fas fa-map-marker-alt mr-1"></i>
+                                                Bandra West, Mumbai
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Travel -->
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-shrink-0 w-20 text-center">
+                                    <div class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">
+                                        9:00 AM
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 text-gray-600">
+                                        <i class="fas fa-car text-primary-600"></i>
+                                        <span class="text-sm">Drive to Lonavala (1.5 hours)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Activity -->
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-shrink-0 w-20 text-center">
+                                    <div class="bg-secondary-100 text-secondary-700 px-3 py-1 rounded-full text-sm font-medium">
+                                        11:00 AM
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-start space-x-4">
+                                        <!-- A scenic waterfall cascading down rocky cliffs surrounded by lush greenery -->
+                                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=200" 
+                                             alt="Waterfall adventure" class="w-20 h-16 object-cover rounded-lg">
+                                        <div>
+                                            <h5 class="font-semibold text-gray-900">Tiger's Leap Viewpoint</h5>
+                                            <p class="text-gray-600 text-sm">Breathtaking valley views and cliff-top adventure</p>
+                                            <div class="flex items-center text-sm text-gray-500 mt-1">
+                                                <i class="fas fa-clock mr-1"></i>
+                                                2 hours activity
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Lunch -->
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-shrink-0 w-20 text-center">
+                                    <div class="bg-accent-100 text-accent-700 px-3 py-1 rounded-full text-sm font-medium">
+                                        1:30 PM
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-start space-x-4">
+                                        <!-- A traditional Indian restaurant with colorful decor and aromatic dishes -->
+                                        <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=200" 
+                                             alt="Indian restaurant" class="w-20 h-16 object-cover rounded-lg">
+                                        <div>
+                                            <h5 class="font-semibold text-gray-900">Lunch at Rama Krishna Restaurant</h5>
+                                            <p class="text-gray-600 text-sm">Authentic Maharashtrian thali with mountain views</p>
+                                            <div class="flex items-center text-sm text-gray-500 mt-1">
+                                                <i class="fas fa-rupee-sign mr-1"></i>
+                                                ₹350 per person
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day 2 -->
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <div class="bg-gradient-to-r from-secondary-600 to-secondary-700 text-white p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-2xl font-bold">Day 2</h4>
+                                <p class="text-green-100">Exploring Khandala Hills</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-green-100">Distance</div>
+                                <div class="text-lg font-semibold">25 km</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6">
+                        <div class="space-y-6">
+                            <!-- Morning Activity -->
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-shrink-0 w-20 text-center">
+                                    <div class="bg-accent-100 text-accent-700 px-3 py-1 rounded-full text-sm font-medium">
+                                        8:00 AM
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-start space-x-4">
+                                        <!-- A misty mountain peak with hiking trails and panoramic valley views -->
+                                        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=200" 
+                                             alt="Mountain hiking" class="w-20 h-16 object-cover rounded-lg">
+                                        <div>
+                                            <h5 class="font-semibold text-gray-900">Rajmachi Fort Trek</h5>
+                                            <p class="text-gray-600 text-sm">Historic fort with stunning sunrise views</p>
+                                            <div class="flex items-center text-sm text-gray-500 mt-1">
+                                                <i class="fas fa-hiking mr-1"></i>
+                                                3 hour trek
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Brunch -->
+                            <div class="flex items-start space-x-4">
+                                <div class="flex-shrink-0 w-20 text-center">
+                                    <div class="bg-accent-100 text-accent-700 px-3 py-1 rounded-full text-sm font-medium">
+                                        12:00 PM
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-start space-x-4">
+                                        <!-- A rustic outdoor cafe with mountain views and fresh organic food -->
+                                        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=200" 
+                                             alt="Mountain cafe" class="w-20 h-16 object-cover rounded-lg">
+                                        <div>
+                                            <h5 class="font-semibold text-gray-900">Brunch at Golden Spoon</h5>
+                                            <p class="text-gray-600 text-sm">Fresh mountain air dining with local specialties</p>
+                                            <div class="flex items-center text-sm text-gray-500 mt-1">
+                                                <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                                4.6 rating
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+
+            <!-- Pricing Section -->
+            <div class="mt-16 text-center">
+                <div class="bg-white rounded-2xl shadow-lg p-8 max-w-2xl mx-auto">
+                    <h4 class="text-2xl font-bold text-gray-900 mb-4">Ready to get your complete itinerary?</h4>
+                    <p class="text-gray-600 mb-8">This is just a preview! Get the full detailed PDF with maps, contact information, booking links, and more.</p>
+                    
+                    <div class="grid md:grid-cols-3 gap-4 mb-8">
+                        <div class="border border-gray-200 rounded-lg p-4 hover:border-primary-500 cursor-pointer transition-colors" data-plan="basic">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-gray-900">₹49</div>
+                                <div class="text-sm text-gray-600">Basic Plan</div>
+                                <div class="text-xs text-gray-500 mt-2">PDF + Basic Maps</div>
+                            </div>
+                        </div>
+                        <div class="border-2 border-primary-500 rounded-lg p-4 bg-primary-50 cursor-pointer" data-plan="standard">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-primary-600">₹99</div>
+                                <div class="text-sm text-primary-600 font-medium">Standard Plan</div>
+                                <div class="text-xs text-gray-600 mt-2">PDF + Maps + Contact Info</div>
+                                <div class="bg-primary-600 text-white text-xs px-2 py-1 rounded-full mt-2">Most Popular</div>
+                            </div>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4 hover:border-primary-500 cursor-pointer transition-colors" data-plan="premium">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-gray-900">₹149</div>
+                                <div class="text-sm text-gray-600">Premium Plan</div>
+                                <div class="text-xs text-gray-500 mt-2">Everything + Booking Links</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="proceedToPayment" class="w-full bg-primary-600 text-white py-4 px-8 rounded-xl text-lg font-semibold hover:bg-primary-700 transition-colors">
+                        <i class="fas fa-download mr-2"></i>
+                        Download Complete Itinerary
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Itinerary Preview -->
+
+    <!-- @COMPONENT: Payment Modal -->
+    <div id="paymentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl max-w-md w-full p-8">
+                <div class="text-center mb-6">
+                    <i class="fas fa-credit-card text-4xl text-primary-600 mb-4"></i>
+                    <h4 class="text-2xl font-bold text-gray-900 mb-2">Complete Your Purchase</h4>
+                    <p class="text-gray-600">Secure payment powered by Stripe</p>
+                </div>
+
+                <div class="mb-6">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">Standard Plan</span>
+                            <span class="font-bold text-primary-600">₹99</span>
+                        </div>
+                        <div class="text-sm text-gray-600">Complete itinerary PDF with maps and contact info</div>
+                    </div>
+                </div>
+
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <input type="email" placeholder="your@email.com" data-mock="true" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Card Number</label>
+                        <input type="text" placeholder="1234 5678 9012 3456" data-mock="true" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Expiry</label>
+                            <input type="text" placeholder="MM/YY" data-mock="true" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">CVV</label>
+                            <input type="text" placeholder="123" data-mock="true" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        </div>
+                    </div>
+                </form>
+
+                <div class="flex space-x-4 mt-8">
+                    <button id="cancelPayment" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="completePayment" class="flex-1 bg-primary-600 text-white py-3 rounded-lg hover:bg-primary-700 transition-colors">
+                        Pay ₹99
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Payment Modal -->
+
+    <!-- @COMPONENT: Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl max-w-md w-full p-8 text-center">
+                <div class="mb-6">
+                    <div class="w-16 h-16 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-check text-2xl text-secondary-600"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold text-gray-900 mb-2">Payment Successful!</h4>
+                    <p class="text-gray-600">Your complete itinerary is ready for download</p>
+                </div>
+
+                <div class="space-y-4">
+                    <button class="w-full bg-primary-600 text-white py-3 rounded-lg hover:bg-primary-700 transition-colors">
+                        <i class="fas fa-download mr-2"></i>
+                        Download PDF Itinerary
+                    </button>
+                    <button id="closeSuccess" class="w-full bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 transition-colors">
+                        Plan Another Trip
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: Success Modal -->
+
+    <!-- @COMPONENT: Features Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h3 class="text-3xl font-bold text-gray-900 mb-4">Why Choose TravelGenie?</h3>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Our AI-powered platform creates personalized itineraries that match your exact preferences and budget
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-brain text-2xl text-primary-600"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-900 mb-4">AI-Powered Planning</h4>
+                    <p class="text-gray-600">
+                        Advanced algorithms analyze thousands of destinations to create your perfect trip
+                    </p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-map-marked-alt text-2xl text-secondary-600"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-900 mb-4">Detailed Itineraries</h4>
+                    <p class="text-gray-600">
+                        Get day-by-day plans with timings, distances, and restaurant recommendations
+                    </p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-accent-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-rupee-sign text-2xl text-accent-600"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-900 mb-4">Budget-Friendly</h4>
+                    <p class="text-gray-600">
+                        Plans tailored to your budget with transparent pricing and no hidden costs
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Features Section -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-map-marked-alt text-primary-400 text-2xl mr-3"></i>
+                        <h5 class="text-xl font-bold">TravelGenie</h5>
+                    </div>
+                    <p class="text-gray-400">
+                        AI-powered trip planning made simple and affordable
+                    </p>
+                </div>
+
+                <div>
+                    <h6 class="font-semibold mb-4">Company</h6>
+                    <div class="space-y-2">
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors">About Us</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors">How it Works</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors">Pricing</a>
+                    </div>
+                </div>
+
+                <div>
+                    <h6 class="font-semibold mb-4">Support</h6>
+                    <div class="space-y-2">
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors">Help Center</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors">Contact Us</a>
+                        <a href="#" class="block text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
+                    </div>
+                </div>
+
+                <div>
+                    <h6 class="font-semibold mb-4">Connect</h6>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 TravelGenie. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        (function() {
+            // @STATE: currentStep:number = 1
+            // @STATE: formData:object = {}
+            // @STATE: selectedPlan:string = 'standard'
+            
+            let currentStep = 1;
+            let formData = {};
+            let selectedPlan = 'standard';
+
+            // Initialize app
+            document.addEventListener('DOMContentLoaded', function() {
+                initializeEventListeners();
+                updateRangeSlider();
+            });
+
+            function initializeEventListeners() {
+                // Start planning button
+                document.getElementById('startPlanningBtn')?.addEventListener('click', showPlanningForm);
+                
+                // Step navigation
+                document.getElementById('nextStep1')?.addEventListener('click', goToStep2);
+                document.getElementById('prevStep2')?.addEventListener('click', goToStep1);
+                document.getElementById('generateItinerary')?.addEventListener('click', generateItinerary);
+                
+                // Payment flow
+                document.getElementById('proceedToPayment')?.addEventListener('click', showPaymentModal);
+                document.getElementById('cancelPayment')?.addEventListener('click', hidePaymentModal);
+                document.getElementById('completePayment')?.addEventListener('click', processPayment);
+                document.getElementById('closeSuccess')?.addEventListener('click', resetApp);
+                
+                // Plan selection
+                document.querySelectorAll('[data-plan]').forEach(plan => {
+                    plan.addEventListener('click', function() {
+                        selectPlan(this.dataset.plan);
+                    });
+                });
+
+                // Range slider
+                const rangeSlider = document.querySelector('input[type="range"]');
+                if (rangeSlider) {
+                    rangeSlider.addEventListener('input', updateRangeSlider);
+                }
+            }
+
+            function showPlanningForm() {
+                document.querySelector('section').style.display = 'none';
+                document.getElementById('planningForm').classList.remove('hidden');
+            }
+
+            function goToStep2() {
+                // TODO: Validate step 1 form data
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                updateProgressIndicator(2);
+            }
+
+            function goToStep1() {
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step1').classList.remove('hidden');
+                updateProgressIndicator(1);
+            }
+
+            function generateItinerary() {
+                // TODO: Collect form data and send to AI API
+                document.getElementById('planningForm').classList.add('hidden');
+                document.getElementById('loadingSection').classList.remove('hidden');
+                
+                // Simulate AI processing
+                setTimeout(() => {
+                    document.getElementById('loadingSection').classList.add('hidden');
+                    document.getElementById('itineraryPreview').classList.remove('hidden');
+                }, 3000);
+            }
+
+            function updateProgressIndicator(step) {
+                // TODO: Update visual progress indicators based on current step
+                currentStep = step;
+            }
+
+            function updateRangeSlider() {
+                const slider = document.querySelector('input[type="range"]');
+                const valueDisplay = document.getElementById('rangeValue');
+                if (slider && valueDisplay) {
+                    valueDisplay.textContent = slider.value + 'km';
+                }
+            }
+
+            function selectPlan(plan) {
+                selectedPlan = plan;
+                document.querySelectorAll('[data-plan]').forEach(p => {
+                    p.classList.remove('border-primary-500', 'bg-primary-50');
+                    p.classList.add('border-gray-200');
+                });
+                
+                const selectedElement = document.querySelector(`[data-plan="${plan}"]`);
+                if (selectedElement) {
+                    selectedElement.classList.add('border-primary-500', 'bg-primary-50');
+                    selectedElement.classList.remove('border-gray-200');
+                }
+            }
+
+            function showPaymentModal() {
+                document.getElementById('paymentModal').classList.remove('hidden');
+            }
+
+            function hidePaymentModal() {
+                document.getElementById('paymentModal').classList.add('hidden');
+            }
+
+            function processPayment() {
+                // TODO: Integrate with Stripe payment processing
+                document.getElementById('paymentModal').classList.add('hidden');
+                document.getElementById('successModal').classList.remove('hidden');
+                
+                // TODO: Generate and prepare PDF for download
+            }
+
+            function resetApp() {
+                document.getElementById('successModal').classList.add('hidden');
+                // TODO: Reset all form data and return to initial state
+                location.reload();
+            }
+        })();
+    </script>
+</body>
+</html>
