@@ -139,66 +139,99 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
         )}
 
         {/* Day-wise Itinerary */}
-        <div className="space-y-8 mb-16">
+        <div className="space-y-10 mb-16">
           {(Array.isArray(generatedData) ? (generatedData[selectedItinerary] as any)?.days : (generatedData as any)?.days)?.map((day: any, index: number) => (
-            <Card key={index} className="overflow-hidden">
-              <div className="gradient-primary text-white p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-2xl font-bold">Day {day.day}</h4>
-                    <p className="text-blue-100">{day.title}</p>
-                  </div>
-                  {day.totalDistance && (
-                    <div className="text-right">
-                      <div className="text-sm text-blue-100">Distance</div>
-                      <div className="text-lg font-semibold">{day.totalDistance}</div>
+            <Card key={index} className="overflow-hidden shadow-xl border-0 rounded-3xl bg-gradient-to-br from-white to-gray-50">
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-600/90 via-purple-600/90 to-green-600/90"></div>
+                <div className="relative bg-[url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center">
+                  <div className="backdrop-blur-sm bg-black/20 p-8">
+                    <div className="flex items-center justify-between text-white">
+                      <div>
+                        <h4 className="text-3xl font-bold mb-2">Day {day.day}</h4>
+                        <p className="text-white/90 text-lg">{day.title}</p>
+                        {day.description && (
+                          <p className="text-white/80 text-sm mt-2 max-w-2xl">{day.description}</p>
+                        )}
+                      </div>
+                      {day.totalDistance && (
+                        <div className="text-right glass-card p-4 rounded-2xl">
+                          <div className="text-sm text-white/80">Total Distance</div>
+                          <div className="text-2xl font-bold text-white">{day.totalDistance}</div>
+                        </div>
+                      )}
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
 
-              <CardContent className="p-6">
+              <CardContent className="p-8">
                 <div className="space-y-6">
-                  {day.activities?.map((activity: any, actIndex: number) => (
-                    <div key={actIndex} className="flex items-start space-x-4">
-                      <div className="flex-shrink-0 w-20 text-center">
-                        <Badge 
-                          variant={activity.type === 'breakfast' || activity.type === 'lunch' || activity.type === 'dinner' 
-                            ? 'default' 
-                            : activity.type === 'travel' 
-                            ? 'secondary' 
-                            : 'outline'
-                          }
-                          className="px-3 py-1 text-sm font-medium"
-                        >
-                          {activity.time}
-                        </Badge>
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-start space-x-4">
-                          <img 
-                            src={getActivityImage(activity.type, activity.name)} 
-                            alt={activity.name}
-                            className="w-20 h-16 object-cover rounded-lg"
-                          />
-                          <div>
-                            <h5 className="font-semibold text-gray-900">{activity.name}</h5>
-                            <p className="text-gray-600 text-sm">{activity.description}</p>
-                            <div className="flex items-center text-sm text-gray-500 mt-1 space-x-4">
+                  {day.activities?.map((activity: any, actIndex: number) => {
+                    // Get activity type for styling
+                    const activityType = activity.type || 'activity';
+                    
+                    // Get appropriate image for activity type
+                    const getActivityImage = (type: string, name: string) => {
+                      if (type === 'breakfast' || type === 'lunch' || type === 'dinner' || name.toLowerCase().includes('restaurant') || name.toLowerCase().includes('food')) {
+                        return 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+                      } else if (type === 'travel' || name.toLowerCase().includes('travel') || name.toLowerCase().includes('journey')) {
+                        return 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+                      } else if (name.toLowerCase().includes('temple') || name.toLowerCase().includes('heritage') || name.toLowerCase().includes('palace')) {
+                        return 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+                      } else if (name.toLowerCase().includes('hills') || name.toLowerCase().includes('nature') || name.toLowerCase().includes('garden')) {
+                        return 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+                      } else if (name.toLowerCase().includes('museum') || name.toLowerCase().includes('gallery')) {
+                        return 'https://images.unsplash.com/photo-1554907984-15263bfd63bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+                      } else {
+                        return 'https://images.unsplash.com/photo-1539650116574-75c0c6d73273?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+                      }
+                    };
+
+                    return (
+                      <div key={actIndex} className={`activity-card activity-type-${activityType} p-6 flex items-start space-x-6`}>
+                        <div className="flex-shrink-0">
+                          <div className="relative">
+                            <img 
+                              src={getActivityImage(activityType, activity.name || '')} 
+                              alt={activity.name || 'Activity'} 
+                              className="w-20 h-20 object-cover rounded-2xl shadow-lg"
+                            />
+                            <div className="absolute -bottom-2 -right-2">
+                              <Badge 
+                                variant={activityType === 'breakfast' || activityType === 'lunch' || activityType === 'dinner' 
+                                  ? 'default' 
+                                  : activityType === 'travel' 
+                                  ? 'secondary' 
+                                  : 'outline'
+                                }
+                                className="px-2 py-1 text-xs font-bold shadow-lg"
+                              >
+                                {activity.time}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="flex-1">
+                          <div className="space-y-2">
+                            <h5 className="text-xl font-bold text-gray-900">{activity.name}</h5>
+                            <p className="text-gray-600 leading-relaxed">{activity.description}</p>
+                            <div className="flex items-center text-sm text-gray-500 space-x-6 pt-2">
                               {activity.location && (
-                                <div className="flex items-center">
+                                <div className="flex items-center bg-gray-100 px-3 py-1 rounded-full">
                                   <MapPin className="w-3 h-3 mr-1" />
                                   {activity.location}
                                 </div>
                               )}
                               {activity.duration && (
-                                <div className="flex items-center">
+                                <div className="flex items-center bg-blue-100 px-3 py-1 rounded-full">
                                   <Clock className="w-3 h-3 mr-1" />
                                   {activity.duration}
                                 </div>
                               )}
                               {activity.cost && (
-                                <div className="flex items-center">
+                                <div className="flex items-center bg-green-100 px-3 py-1 rounded-full">
                                   <span className="mr-1">₹</span>
                                   {activity.cost}
                                 </div>
@@ -207,8 +240,8 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
