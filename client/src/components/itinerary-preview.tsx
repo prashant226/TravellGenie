@@ -171,21 +171,97 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                     // Get activity type for styling
                     const activityType = activity.type || 'activity';
                     
-                    // Get appropriate image for activity type
+                    // Enhanced image selection with multiple fallbacks
                     const getActivityImage = (type: string, name: string) => {
-                      if (type === 'breakfast' || type === 'lunch' || type === 'dinner' || name.toLowerCase().includes('restaurant') || name.toLowerCase().includes('food')) {
-                        return 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
-                      } else if (type === 'travel' || name.toLowerCase().includes('travel') || name.toLowerCase().includes('journey')) {
-                        return 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
-                      } else if (name.toLowerCase().includes('temple') || name.toLowerCase().includes('heritage') || name.toLowerCase().includes('palace')) {
-                        return 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
-                      } else if (name.toLowerCase().includes('hills') || name.toLowerCase().includes('nature') || name.toLowerCase().includes('garden')) {
-                        return 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
-                      } else if (name.toLowerCase().includes('museum') || name.toLowerCase().includes('gallery')) {
-                        return 'https://images.unsplash.com/photo-1554907984-15263bfd63bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
-                      } else {
-                        return 'https://images.unsplash.com/photo-1539650116574-75c0c6d73273?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+                      const nameStr = (name || '').toLowerCase();
+                      const typeStr = (type || '').toLowerCase();
+                      
+                      // Food & Restaurants (Enhanced with Indian cuisine)
+                      if (typeStr.includes('breakfast') || typeStr.includes('lunch') || typeStr.includes('dinner') || 
+                          nameStr.includes('restaurant') || nameStr.includes('food') || nameStr.includes('cafe') || 
+                          nameStr.includes('dosa') || nameStr.includes('idli') || nameStr.includes('biryani') ||
+                          nameStr.includes('hotel') || nameStr.includes('darshini') || nameStr.includes('mess')) {
+                        const foodImages = [
+                          'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1627662236458-9d5a11d8e5b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                        ];
+                        return foodImages[Math.floor(Math.random() * foodImages.length)];
                       }
+                      
+                      // Temples & Heritage (Enhanced with Indian architecture)
+                      if (nameStr.includes('temple') || nameStr.includes('heritage') || nameStr.includes('palace') || 
+                          nameStr.includes('fort') || nameStr.includes('mosque') || nameStr.includes('church') ||
+                          nameStr.includes('mandir') || nameStr.includes('gurdwara') || nameStr.includes('monastery')) {
+                        const templeImages = [
+                          'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1548013146-72479768bada?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1568849676085-51415703900f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1544635012-6af1a7e9fb93?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                        ];
+                        return templeImages[Math.floor(Math.random() * templeImages.length)];
+                      }
+                      
+                      // Nature & Hills (Enhanced with Indian landscapes)
+                      if (nameStr.includes('hills') || nameStr.includes('nature') || nameStr.includes('garden') || 
+                          nameStr.includes('park') || nameStr.includes('lake') || nameStr.includes('nandi') ||
+                          nameStr.includes('botanical') || nameStr.includes('cubbon') || nameStr.includes('lalbagh')) {
+                        const natureImages = [
+                          'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1580582932707-520aed937b7b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1502780402662-acc01917c4eb?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                        ];
+                        return natureImages[Math.floor(Math.random() * natureImages.length)];
+                      }
+                      
+                      // Travel & Transportation
+                      if (typeStr.includes('travel') || nameStr.includes('travel') || nameStr.includes('journey') || 
+                          nameStr.includes('drive') || nameStr.includes('taxi') || nameStr.includes('bus')) {
+                        const travelImages = [
+                          'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                        ];
+                        return travelImages[Math.floor(Math.random() * travelImages.length)];
+                      }
+                      
+                      // Museums & Culture
+                      if (nameStr.includes('museum') || nameStr.includes('gallery') || nameStr.includes('art') || 
+                          nameStr.includes('cultural') || nameStr.includes('exhibition')) {
+                        const cultureImages = [
+                          'https://images.unsplash.com/photo-1554907984-15263bfd63bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1571115764595-644a1f56a55c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                        ];
+                        return cultureImages[Math.floor(Math.random() * cultureImages.length)];
+                      }
+                      
+                      // Shopping & Markets
+                      if (nameStr.includes('shop') || nameStr.includes('market') || nameStr.includes('mall') || 
+                          nameStr.includes('bazaar') || nameStr.includes('street')) {
+                        const shoppingImages = [
+                          'https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                          'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                        ];
+                        return shoppingImages[Math.floor(Math.random() * shoppingImages.length)];
+                      }
+                      
+                      // Default activity images
+                      const defaultImages = [
+                        'https://images.unsplash.com/photo-1539650116574-75c0c6d73273?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                        'https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                        'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                      ];
+                      return defaultImages[Math.floor(Math.random() * defaultImages.length)];
                     };
 
                     return (
@@ -196,6 +272,35 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                               src={getActivityImage(activityType, activity.name || '')} 
                               alt={activity.name || 'Activity'} 
                               className="w-20 h-20 object-cover rounded-2xl shadow-lg"
+                              onError={(e) => {
+                                // Multiple fallback images for better reliability
+                                const target = e.target as HTMLImageElement;
+                                const fallbacks = [
+                                  'https://images.unsplash.com/photo-1539650116574-75c0c6d73273?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                                  'https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                                  'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+                                  'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'
+                                ];
+                                
+                                const currentSrc = target.src;
+                                const currentIndex = fallbacks.findIndex(url => url === currentSrc);
+                                const nextIndex = currentIndex + 1;
+                                
+                                if (nextIndex < fallbacks.length) {
+                                  target.src = fallbacks[nextIndex];
+                                } else {
+                                  // Final fallback: create a colored placeholder
+                                  target.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                                  target.style.display = 'flex';
+                                  target.style.alignItems = 'center';
+                                  target.style.justifyContent = 'center';
+                                  target.style.color = 'white';
+                                  target.style.fontSize = '12px';
+                                  target.style.fontWeight = 'bold';
+                                  target.alt = '🗺️';
+                                }
+                              }}
+                              loading="lazy"
                             />
                             <div className="absolute -bottom-2 -right-2">
                               <Badge 
