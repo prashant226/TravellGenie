@@ -62,6 +62,9 @@ Preferred communication style: Simple, everyday language.
 - ✅ Fixed all text wrapping problems and implemented dynamic height calculation for activity cards
 - ✅ Added proper spacing, margins, and clean formatting throughout the PDF layout
 - ✅ Restored original clean white background design after removing experimental enhancements
+- ✅ Fixed duplicate "Day X" text in PDF headers with robust title cleaning regex patterns
+- ✅ Cleaned activity names by removing example text and parenthetical content
+- ✅ Implemented comprehensive day title parsing to handle various AI-generated formats
 
 **Previous Changes (Aug 2, 2025):**
 - ✅ Fixed duration mapping issue - now properly handles 7-day trips with correct number of days

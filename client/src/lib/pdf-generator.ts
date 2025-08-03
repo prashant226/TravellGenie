@@ -65,7 +65,17 @@ export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
       doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(255, 255, 255);
-      const dayTitle = day.title?.replace('🗓 ', '').replace(/^Day \d+:\s*/, '') || 'Day Plan';
+      // Clean up day title to avoid duplication
+      let dayTitle = day.title || 'Day Plan';
+      // Remove emoji
+      dayTitle = dayTitle.replace('🗓 ', '');
+      // Remove "Day X: " or "Day X - " from beginning
+      dayTitle = dayTitle.replace(/^Day \d+[\s:-]+/i, '');
+      // If title is empty after cleaning, use a default
+      if (!dayTitle.trim()) {
+        dayTitle = 'Day Plan';
+      }
+      
       doc.text(`Day ${day.day}: ${dayTitle}`, margin + 5, yPosition + 13);
       
       yPosition += 25;
