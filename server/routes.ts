@@ -4,6 +4,7 @@ import OpenAI from "openai";
 import { storage } from "./storage";
 import { insertItinerarySchema, insertPaymentSchema } from "@shared/schema";
 import { generateItineraryWithGemini } from "./gemini-service";
+import { getActivityImages, UnsplashImage } from "./unsplash-service";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ 
@@ -21,6 +22,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Use Gemini AI for authentic real-time generation
         console.log('🤖 Generating Gemini-powered itinerary for:', validatedData.currentLocation);
         generatedItinerary = await generateItineraryWithGemini(validatedData);
+        
+        // Enhance with real-time images from Unsplash
+        if (process.env.UNSPLASH_ACCESS_KEY && generatedItinerary.days) {
+          console.log('📸 Fetching real-time images from Unsplash...');
+          try {
+            // Extract all activities from all days
+            const allActivities: Array<{ name: string; type: string }> = [];
+            generatedItinerary.days.forEach((day: any) => {
+              day.activities?.forEach((activity: any) => {
+                allActivities.push({
+                  name: activity.name || '',
+                  type: activity.type || 'activity'
+                });
+              });
+            });
+
+            // Fetch images for all activities
+            const imageMap = await getActivityImages(allActivities, validatedData.currentLocation);
+            
+            // Add images to activities
+            generatedItinerary.days.forEach((day: any) => {
+              day.activities?.forEach((activity: any) => {
+                const key = `${activity.name}-${activity.type}`;
+                const image = imageMap.get(key);
+                if (image) {
+                  activity.image = {
+                    url: image.url,
+                    alt: image.alt,
+                    photographer: image.photographer
+                  };
+                }
+              });
+            });
+            
+            console.log(`✅ Added ${imageMap.size} real-time images to itinerary`);
+          } catch (error) {
+            console.warn('⚠️ Could not fetch Unsplash images:', error);
+          }
+        }
       } else {
         // Demo mode - generate sample itinerary
         const durationNum = validatedData.duration.includes('3') ? 3 : validatedData.duration.includes('2') ? 2 : 1;
@@ -404,6 +444,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Error completing payment", 
         error: error.message 
       });
+    }
+  });
+
+  // Get real-time image for activity
+  app.get("/api/activity-image", async (req, res) => {
+    try {
+      const { activity, type, location } = req.query;
+      
+      if (!activity) {
+        return res.status(400).json({ error: "Activity name is required" });
+      }
+
+      if (!process.env.UNSPLASH_ACCESS_KEY) {
+        return res.status(503).json({ error: "Unsplash API not configured" });
+      }
+
+      const { getActivityImage } = await import("./unsplash-service");
+      const image = await getActivityImage(
+        activity as string, 
+        (type as string) || 'activity', 
+        location as string
+      );
+
+      if (!image) {
+        return res.status(404).json({ error: "No image found" });
+      }
+
+      res.json(image);
+    } catch (error) {
+      console.error("Error fetching activity image:", error);
+      res.status(500).json({ error: "Failed to fetch image" });
     }
   });
 

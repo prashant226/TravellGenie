@@ -264,13 +264,17 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                       return defaultImages[Math.floor(Math.random() * defaultImages.length)];
                     };
 
+                    // Use real-time Unsplash image if available from server
+                    const displayImageUrl = activity.image?.url || getActivityImage(activityType, activity.name || '');
+                    const imageAlt = activity.image?.alt || activity.name || 'Activity';
+
                     return (
                       <div key={actIndex} className={`activity-card activity-type-${activityType} p-6 flex items-start space-x-6`}>
                         <div className="flex-shrink-0">
                           <div className="relative">
                             <img 
-                              src={getActivityImage(activityType, activity.name || '')} 
-                              alt={activity.name || 'Activity'} 
+                              src={displayImageUrl} 
+                              alt={imageAlt} 
                               className="w-20 h-20 object-cover rounded-2xl shadow-lg"
                               onError={(e) => {
                                 // Multiple fallback images for better reliability
@@ -302,6 +306,11 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                               }}
                               loading="lazy"
                             />
+                            {activity.image?.photographer && (
+                              <div className="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-xs px-1 py-0.5 text-center rounded-b-2xl">
+                                📸 {activity.image.photographer}
+                              </div>
+                            )}
                             <div className="absolute -bottom-2 -right-2">
                               <Badge 
                                 variant={activityType === 'breakfast' || activityType === 'lunch' || activityType === 'dinner' 
