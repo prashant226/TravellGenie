@@ -40,27 +40,53 @@ app.use((req, res, next) => {
 process.on('uncaughtException', (error) => {
   log(`Uncaught Exception: ${error.message}`);
   log(error.stack || 'No stack trace available');
-  process.exit(1);
+  // In production, try to gracefully shut down instead of immediate exit
+  if (process.env.NODE_ENV === 'production') {
+    setTimeout(() => process.exit(1), 1000);
+  } else {
+    process.exit(1);
+  }
 });
 
 process.on('unhandledRejection', (reason, promise) => {
   log(`Unhandled Rejection at: ${promise}, reason: ${reason}`);
-  process.exit(1);
+  // In production, don't exit immediately to allow for graceful recovery
+  if (process.env.NODE_ENV === 'production') {
+    log('Attempting to continue despite unhandled rejection...');
+  } else {
+    process.exit(1);
+  }
 });
 
-(async () => {
+// Add SIGTERM handler for graceful shutdown
+process.on('SIGTERM', () => {
+  log('SIGTERM received, shutting down gracefully...');
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  log('SIGINT received, shutting down gracefully...');
+  process.exit(0);
+});
+
+// Startup function with comprehensive error handling
+async function startServer() {
   try {
     log('Starting server initialization...');
+    log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+    log(`Platform: ${process.platform}`);
     
     const server = await registerRoutes(app);
     log('Routes registered successfully');
 
+    // Error handling middleware - removed throw statement to prevent crashes
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
 
       res.status(status).json({ message });
-      log(`Error: ${message} (Status: ${status})`);
+      log(`Error handled: ${message} (Status: ${status})`);
+      // Don't throw or re-throw the error - just log and respond
     });
 
     // importantly only setup vite in development and after
@@ -82,6 +108,15 @@ process.on('unhandledRejection', (reason, promise) => {
     // It is the only port that is not firewalled.
     const port = parseInt(process.env.PORT || '5000', 10);
     
+    // Add a simple health check endpoint
+    app.get('/health', (_req, res) => {
+      res.status(200).json({ 
+        status: 'healthy', 
+        timestamp: new Date().toISOString(),
+        environment: process.env.NODE_ENV || 'development'
+      });
+    });
+    
     server.listen({
       port,
       host: "0.0.0.0",
@@ -89,6 +124,7 @@ process.on('unhandledRejection', (reason, promise) => {
     }, () => {
       log(`serving on port ${port}`);
       log('Server initialization completed successfully');
+      log(`Health check available at: /health`);
     });
 
     // Add error handler for server listen errors
@@ -96,13 +132,45 @@ process.on('unhandledRejection', (reason, promise) => {
       log(`Server error: ${error.message}`);
       if (error.code === 'EADDRINUSE') {
         log(`Port ${port} is already in use`);
+      } else if (error.code === 'EACCES') {
+        log(`Permission denied for port ${port}`);
+      } else {
+        log(`Server error code: ${error.code || 'UNKNOWN'}`);
       }
-      process.exit(1);
+      
+      // In production, try graceful shutdown
+      if (process.env.NODE_ENV === 'production') {
+        log('Attempting graceful shutdown due to server error...');
+        setTimeout(() => process.exit(1), 2000);
+      } else {
+        process.exit(1);
+      }
     });
 
+    return server;
   } catch (error: any) {
     log(`Failed to start server: ${error.message}`);
     log(error.stack || 'No stack trace available');
-    process.exit(1);
+    // In production, attempt graceful shutdown
+    if (process.env.NODE_ENV === 'production') {
+      setTimeout(() => process.exit(1), 1000);
+    } else {
+      process.exit(1);
+    }
+    throw error; // Re-throw to be caught by the wrapper
   }
-})();
+}
+
+// Start the server with additional error handling wrapper
+(async () => {
+  try {
+    await startServer();
+  } catch (error: any) {
+    log(`Critical startup failure: ${error.message}`);
+    // Final fallback - exit after logging
+    setTimeout(() => process.exit(1), 2000);
+  }
+})().catch((error) => {
+  log(`Unhandled startup error: ${error.message}`);
+  process.exit(1);
+});
