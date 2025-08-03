@@ -372,7 +372,6 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
                               )}
                               {activity.cost && (
                                 <div className="flex items-center bg-gradient-to-r from-green-50 to-green-100 text-green-800 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm">
-                                  <span className="mr-1">₹</span>
                                   {activity.cost}
                                 </div>
                               )}
