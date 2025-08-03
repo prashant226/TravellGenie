@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Clock, MapPin, Users, Calendar, Download } from "lucide-react";
 import { useLocation } from "wouter";
 import PricingPlans from "@/components/pricing-plans";
+import { generatePDF } from "@/lib/pdf-generator";
+import { useToast } from "@/hooks/use-toast";
 import type { Itinerary } from "@shared/schema";
 
 interface ItineraryPreviewProps {
@@ -16,6 +18,7 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
   const [, setLocation] = useLocation();
   const [showPricing, setShowPricing] = useState(false);
   const [selectedItinerary, setSelectedItinerary] = useState(0);
+  const { toast } = useToast();
 
   const { data: itinerary, isLoading } = useQuery({
     queryKey: ["/api/itinerary", itineraryId],
@@ -47,6 +50,32 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
     setShowPricing(true);
   };
 
+  const handleDownload = async () => {
+    if (!itinerary) return;
+    
+    try {
+      // Create a complete itinerary object with the selected option
+      const selectedOption = Array.isArray(generatedData) ? generatedData[selectedItinerary] : generatedData;
+      const completeItinerary = {
+        ...itinerary,
+        generatedItinerary: selectedOption
+      };
+      
+      await generatePDF(completeItinerary, selectedItinerary);
+      toast({
+        title: "Download Started",
+        description: "Your complete itinerary PDF is being downloaded",
+      });
+    } catch (error) {
+      console.error('PDF generation error:', error);
+      toast({
+        title: "Download Error", 
+        description: "Failed to generate PDF. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   if (showPricing) {
     return <PricingPlans itineraryId={itineraryId} />;
   }
@@ -62,13 +91,24 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
         {/* Multiple Itinerary Selection */}
         {Array.isArray(generatedData) && generatedData.length > 1 && (
           <div className="mb-8">
-            <div className="flex justify-center space-x-4">
+            <div className="text-center mb-4">
+              <h4 className="text-lg font-semibold text-gray-900">Choose Your Preferred Itinerary</h4>
+              <p className="text-gray-600 text-sm">Select from {generatedData.length} AI-generated options</p>
+            </div>
+            <div className="flex justify-center space-x-4 flex-wrap gap-2">
               {generatedData.map((itineraryOption: any, index: number) => (
                 <Button
                   key={index}
                   variant={selectedItinerary === index ? "default" : "outline"}
-                  onClick={() => setSelectedItinerary(index)}
-                  className="px-6 py-3"
+                  onClick={() => {
+                    console.log('Selecting itinerary option:', index, itineraryOption);
+                    setSelectedItinerary(index);
+                  }}
+                  className={`px-6 py-3 transition-all duration-200 ${
+                    selectedItinerary === index 
+                      ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg transform scale-105' 
+                      : 'hover:shadow-md'
+                  }`}
                 >
                   Option {index + 1}: {itineraryOption.title?.split(' from ')[0] || `Plan ${index + 1}`}
                 </Button>
@@ -417,16 +457,26 @@ export default function ItineraryPreview({ itineraryId }: ItineraryPreviewProps)
           <Card className="max-w-2xl mx-auto">
             <CardContent className="p-8">
               <h4 className="text-2xl font-bold text-gray-900 mb-4">Ready to get your complete itinerary?</h4>
-              <p className="text-gray-600 mb-8">This is just a preview! Get the full detailed PDF with maps, contact information, booking links, and more.</p>
+              <p className="text-gray-600 mb-8">Download your complete detailed PDF itinerary for free! Includes all activities, timings, locations, costs, and travel information.</p>
               
-              <Button 
-                onClick={handleProceedToPayment}
-                size="lg"
-                className="w-full gradient-primary"
-              >
-                <Download className="mr-2 w-5 h-5" />
-                Download Complete Itinerary
-              </Button>
+              <div className="space-y-4">
+                <Button 
+                  onClick={handleDownload}
+                  size="lg"
+                  className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+                >
+                  <Download className="mr-2 w-5 h-5" />
+                  Download Complete Itinerary (FREE)
+                </Button>
+                <Button 
+                  onClick={handleProceedToPayment}
+                  size="lg"
+                  variant="outline"
+                  className="w-full"
+                >
+                  Get Premium Features
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>
