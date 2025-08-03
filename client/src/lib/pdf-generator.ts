@@ -65,7 +65,8 @@ export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
       doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(255, 255, 255);
-      doc.text(`Day ${day.day}: ${day.title?.replace('🗓 ', '') || 'Day Plan'}`, margin + 5, yPosition + 13);
+      const dayTitle = day.title?.replace('🗓 ', '').replace(/^Day \d+:\s*/, '') || 'Day Plan';
+      doc.text(`Day ${day.day}: ${dayTitle}`, margin + 5, yPosition + 13);
       
       yPosition += 25;
 
@@ -107,7 +108,8 @@ export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
         
         // Account for name wrapping
         const activityName = activity.name || 'Activity';
-        const nameLines = doc.splitTextToSize(activityName, contentWidth - 30);
+        const cleanName = activityName.replace(/\(e\.g\.,.*?\)/g, '').trim();
+        const nameLines = doc.splitTextToSize(cleanName, contentWidth - 30);
         activityHeight += Math.max(0, (nameLines.length - 1) * 4);
         
         // Account for description
@@ -146,7 +148,7 @@ export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
           currentY += 8;
         }
 
-        // Activity name
+        // Activity name - clean it up
         doc.setFontSize(11);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(0, 0, 0);
