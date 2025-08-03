@@ -92,15 +92,16 @@ export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
         const activity = activities[i];
 
         // Check page space
-        if (yPosition > pageHeight - 40) {
+        if (yPosition > pageHeight - 50) {
           doc.addPage();
           yPosition = margin;
         }
 
-        // Activity container
+        // Activity container with dynamic height
+        const containerHeight = 40;
         doc.setDrawColor(220, 220, 220);
         doc.setLineWidth(0.5);
-        doc.rect(margin + 5, yPosition, contentWidth - 10, 30, 'S');
+        doc.rect(margin + 5, yPosition, contentWidth - 10, containerHeight, 'S');
 
         // Time badge
         if (activity.time) {
@@ -130,25 +131,28 @@ export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
           doc.text(activityDesc, margin + 8, yPosition + 15);
         }
 
-        // Activity details on bottom line
+        // Activity details with proper text wrapping
         doc.setFontSize(7);
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(100, 100, 100);
         
-        let detailsText = '';
+        let currentY = yPosition + 25;
         
         if (activity.location) {
           const cleanLocation = activity.location.replace(/📍\s?/g, '').trim();
-          detailsText += `Location: ${cleanLocation}`;
+          const locationText = `Location: ${cleanLocation}`;
+          const locationLines = doc.splitTextToSize(locationText, contentWidth - 20);
+          doc.text(locationLines, margin + 8, currentY);
+          currentY += locationLines.length * 3;
         }
         
         if (activity.duration) {
-          if (detailsText) detailsText += ' | ';
-          detailsText += `Duration: ${activity.duration}`;
+          const durationText = `Duration: ${activity.duration}`;
+          doc.text(durationText, margin + 8, currentY);
+          currentY += 3;
         }
         
         if (activity.cost) {
-          if (detailsText) detailsText += ' | ';
           // Format cost properly
           let costText = activity.cost;
           if (costText.includes('-')) {
@@ -159,14 +163,10 @@ export function generatePDF(itinerary: any, selectedItinerary: number = 0) {
           } else if (!costText.startsWith('₹')) {
             costText = `₹${costText}`;
           }
-          detailsText += `Cost: ${costText}`;
-        }
-        
-        if (detailsText) {
-          doc.text(detailsText, margin + 8, yPosition + 25);
+          doc.text(`Cost: ${costText}`, margin + 8, currentY);
         }
 
-        yPosition += 35;
+        yPosition += 45;
       }
 
       yPosition += 10; // Space between days
